@@ -1,0 +1,23 @@
+{
+  "users": [
+    {
+      "id": "e9795c7a-98f1-4e71-9ef4-a764379ddedb",
+      "name": "Test User",
+      "email": "testuser@example.com",
+      "dob": "1990-01-01",
+      "gender": "Female",
+      "passwordHash": "$2b$10$dGLkQVkzZfY.qrHyOsgNAuccXspFFu80Lne9fAv0dY7EF9ddCrLS2",
+      "createdAt": "2026-08-13T05:23:39.625Z"
+    },
+    {
+      "id": "d140d322-112c-4b60-927d-1f54d871e01a",
+      "name": "jaswanth",
+      "email": "janajaswanth2006@gmail.com",
+      "dob": "2006-03-24",
+      "gender": "Male",
+      "passwordHash": "$2b$10$nw3hbYcSR4Dut2ytbCytE.vEemIhBvu31p8ltC2L86a75JaZgdI1u",
+      "createdAt": "2026-08-13T05:31:28.281Z"
+    }
+  ],
+  "scans": []
+}
