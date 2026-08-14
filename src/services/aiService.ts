@@ -1,10 +1,17 @@
 import { AnalysisResult } from '../types'
-import { resolveApiBaseUrl } from '../config/api'
+import { resolveApiBaseUrl, isStaticDeployment } from '../config/api'
 import { readToken } from '../utils/appStorage'
 import { analyzeImageCanvas } from '../utils/realSkinAnalysis'
 
 export async function analyzeSkinImage(image: File | string, meta?: { bodyLocation?: string; notes?: string }): Promise<AnalysisResult> {
-  const url = `${resolveApiBaseUrl()}/api/analyze`
+  const apiBase = resolveApiBaseUrl()
+
+  // On GitHub Pages / Netlify / Vercel — no server, use client-side Canvas CV engine
+  if (isStaticDeployment() || !apiBase) {
+    return await analyzeImageCanvas(image, meta)
+  }
+
+  const url = `${apiBase}/api/analyze`
   const token = readToken()
 
   // Try Server Sharp Image Computer Vision first
@@ -29,6 +36,6 @@ export async function analyzeSkinImage(image: File | string, meta?: { bodyLocati
     console.warn('Server Sharp API offline, switching to Client Canvas CV analyzer:', err)
   }
 
-  // Execute REAL Client-Side Canvas Image Pixel Analysis
+  // Fallback: Real Client-Side Canvas Image Pixel Analysis
   return await analyzeImageCanvas(image, meta)
 }

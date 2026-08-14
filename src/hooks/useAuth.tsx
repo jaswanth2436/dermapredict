@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react'
-import { resolveApiBaseUrl } from '../config/api'
+import { resolveApiBaseUrl, isStaticDeployment } from '../config/api'
 import { clearUser, readToken, readUser, writeToken, writeUser } from '../utils/appStorage'
 
 export type AuthUser = {
@@ -21,10 +21,66 @@ type AuthContextValue = {
   logout: () => Promise<void>
 }
 
-const API_BASE = resolveApiBaseUrl()
 const AuthContext = createContext<AuthContextValue | null>(null)
 
+const LOCAL_ACCOUNTS_KEY = 'derma_local_accounts'
+
+function readLocalAccounts(): Record<string, { user: AuthUser; passwordHash: string }> {
+  try {
+    return JSON.parse(localStorage.getItem(LOCAL_ACCOUNTS_KEY) || '{}')
+  } catch {
+    return {}
+  }
+}
+
+function writeLocalAccounts(accounts: Record<string, { user: AuthUser; passwordHash: string }>) {
+  localStorage.setItem(LOCAL_ACCOUNTS_KEY, JSON.stringify(accounts))
+}
+
+function simpleHash(str: string) {
+  let h = 5381
+  for (let i = 0; i < str.length; i++) {
+    h = ((h << 5) + h) ^ str.charCodeAt(i)
+  }
+  return (h >>> 0).toString(16)
+}
+
+async function localLogin(email: string, password: string, remember: boolean): Promise<AuthUser> {
+  const accounts = readLocalAccounts()
+  const entry = accounts[email.trim().toLowerCase()]
+  if (!entry) throw new Error('No account found with this email. Please register first.')
+  if (entry.passwordHash !== simpleHash(password)) throw new Error('Incorrect password.')
+  const user = { ...entry.user, remember }
+  writeUser(user, remember)
+  writeToken('local-demo-token', remember)
+  return user
+}
+
+async function localRegister(
+  profile: { name: string; email: string; password: string; dob?: string; gender?: string },
+  remember: boolean
+): Promise<AuthUser> {
+  const accounts = readLocalAccounts()
+  const emailKey = profile.email.trim().toLowerCase()
+  if (accounts[emailKey]) throw new Error('An account with this email already exists.')
+  const user: AuthUser = {
+    id: `local-${Date.now()}`,
+    name: profile.name.trim(),
+    email: emailKey,
+    dob: profile.dob || '',
+    gender: profile.gender || '',
+    created_at: new Date().toISOString(),
+    createdAt: new Date().toISOString()
+  }
+  accounts[emailKey] = { user, passwordHash: simpleHash(profile.password) }
+  writeLocalAccounts(accounts)
+  writeUser(user, remember)
+  writeToken('local-demo-token', remember)
+  return user
+}
+
 async function apiRequest(path: string, options: RequestInit = {}) {
+  const API_BASE = resolveApiBaseUrl()
   const token = readToken()
   const response = await fetch(`${API_BASE}${path}`, {
     ...options,
@@ -49,6 +105,7 @@ async function apiRequest(path: string, options: RequestInit = {}) {
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<AuthUser | null>(null)
   const [token, setToken] = useState<string | null>(null)
+  const staticMode = isStaticDeployment()
 
   useEffect(() => {
     const persistedUser = readUser() as AuthUser | null
@@ -57,16 +114,20 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     if (persistedToken && persistedUser) {
       setToken(persistedToken)
       setUser(persistedUser)
-      apiRequest('/api/auth/me')
-        .then((payload) => {
-          setUser(payload.user)
-          writeUser(payload.user, !!persistedUser.remember)
-        })
-        .catch(() => {
-          clearUser()
-          setUser(null)
-          setToken(null)
-        })
+
+      // Only validate token against server when NOT in static/GitHub Pages mode
+      if (!staticMode && persistedToken !== 'local-demo-token') {
+        apiRequest('/api/auth/me')
+          .then((payload) => {
+            setUser(payload.user)
+            writeUser(payload.user, !!persistedUser.remember)
+          })
+          .catch(() => {
+            clearUser()
+            setUser(null)
+            setToken(null)
+          })
+      }
       return
     }
 
@@ -75,11 +136,17 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, [])
 
   const login = async (email: string, password: string, remember = false) => {
+    if (staticMode) {
+      const u = await localLogin(email, password, remember)
+      setUser(u)
+      setToken('local-demo-token')
+      return u
+    }
+
     const response = await apiRequest('/api/auth/login', {
       method: 'POST',
       body: JSON.stringify({ email: email.trim().toLowerCase(), password })
     })
-
     setUser(response.user)
     setToken(response.token)
     writeUser(response.user, remember)
@@ -91,6 +158,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     profile: { name: string; email: string; password: string; dob?: string; gender?: string },
     remember = false
   ) => {
+    if (staticMode) {
+      const u = await localRegister(profile, remember)
+      setUser(u)
+      setToken('local-demo-token')
+      return u
+    }
+
     const response = await apiRequest('/api/auth/register', {
       method: 'POST',
       body: JSON.stringify({
@@ -99,7 +173,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         name: profile.name.trim()
       })
     })
-
     setUser(response.user)
     setToken(response.token)
     writeUser(response.user, remember)
@@ -109,13 +182,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const logout = async () => {
     try {
-      if (token) {
+      if (token && !staticMode && token !== 'local-demo-token') {
         await apiRequest('/api/auth/logout', { method: 'POST' })
       }
     } catch {
-      // ignore logout failures in demo mode
+      // ignore logout failures
     }
-
     setUser(null)
     setToken(null)
     clearUser()

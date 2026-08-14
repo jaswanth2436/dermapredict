@@ -76,26 +76,36 @@ export function clearScanDraft() {
 }
 
 export function readScanHistory(): SkinScan[] {
-  const history = readStorage<SkinScan[] | null>(sessionStorage, STORAGE_KEYS.scans, null)
-  if (history && Array.isArray(history) && history.length > 0) return history
+  // Check sessionStorage first, then localStorage (survives GitHub Pages refresh)
+  const session = readStorage<SkinScan[] | null>(sessionStorage, STORAGE_KEYS.scans, null)
+  if (session && Array.isArray(session) && session.length > 0) return session
+  const local = readStorage<SkinScan[] | null>(localStorage, STORAGE_KEYS.scans, null)
+  if (local && Array.isArray(local) && local.length > 0) return local
   return []
 }
 
 export function writeScanHistory(scans: SkinScan[]) {
   writeStorage(sessionStorage, STORAGE_KEYS.scans, scans)
+  writeStorage(localStorage, STORAGE_KEYS.scans, scans)
 }
 
 export function readAnalysisResultById(id: string): AnalysisResult | null {
-  const results = readStorage(sessionStorage, STORAGE_KEYS.results, {}) as Record<string, AnalysisResult>
-  return results[id] ?? null
+  const session = readStorage(sessionStorage, STORAGE_KEYS.results, {}) as Record<string, AnalysisResult>
+  if (session[id]) return session[id]
+  const local = readStorage(localStorage, STORAGE_KEYS.results, {}) as Record<string, AnalysisResult>
+  return local[id] ?? null
 }
 
 export function writeAnalysisResult(id: string, result: AnalysisResult) {
-  const results = readStorage(sessionStorage, STORAGE_KEYS.results, {}) as Record<string, AnalysisResult>
-  results[id] = result
-  writeStorage(sessionStorage, STORAGE_KEYS.results, results)
+  const session = readStorage(sessionStorage, STORAGE_KEYS.results, {}) as Record<string, AnalysisResult>
+  session[id] = result
+  writeStorage(sessionStorage, STORAGE_KEYS.results, session)
+  const local = readStorage(localStorage, STORAGE_KEYS.results, {}) as Record<string, AnalysisResult>
+  local[id] = result
+  writeStorage(localStorage, STORAGE_KEYS.results, local)
 }
 
 export function clearAnalysisResults() {
   sessionStorage.removeItem(STORAGE_KEYS.results)
+  localStorage.removeItem(STORAGE_KEYS.results)
 }

@@ -1,3 +1,9 @@
+export function isStaticDeployment(): boolean {
+  if (typeof window === 'undefined') return false
+  const host = window.location.hostname
+  return host.endsWith('.github.io') || host.endsWith('.netlify.app') || host.endsWith('.vercel.app')
+}
+
 export function resolveApiBaseUrl(): string {
   const configured = import.meta.env.VITE_API_BASE_URL
   if (configured && configured.trim()) {
@@ -5,6 +11,10 @@ export function resolveApiBaseUrl(): string {
   }
 
   if (typeof window !== 'undefined') {
+    if (isStaticDeployment()) {
+      return '' // no server available on static hosts
+    }
+
     const isCapacitorNative = Boolean((window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.())
     const hostname = window.location.hostname
 
