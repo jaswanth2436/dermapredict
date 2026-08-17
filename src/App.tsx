@@ -13,9 +13,12 @@ import LesionVisualization from './pages/LesionVisualization'
 import Notifications from './pages/Notifications'
 import ReportPage from './pages/Report'
 import Profile from './pages/Profile'
+import AiChat from './pages/AiChat'
+import Learn from './pages/Learn'
 import NotFound from './pages/NotFound'
 import Layout from './layouts/Layout'
 import { AuthProvider, useAuth } from './hooks/useAuth'
+import { ThemeProvider } from './hooks/useTheme'
 
 function Protected({ children }: { children: JSX.Element }) {
   const { user } = useAuth()
@@ -31,34 +34,38 @@ function PublicOnly({ children }: { children: JSX.Element }) {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <Routes>
-        <Route path="/" element={<Splash />} />
-        <Route path="/login" element={<PublicOnly><Login /></PublicOnly>} />
-        <Route path="/signup" element={<PublicOnly><Signup /></PublicOnly>} />
+    <ThemeProvider>
+      <AuthProvider>
+        <Routes>
+          <Route path="/" element={<Splash />} />
+          <Route path="/login" element={<PublicOnly><Login /></PublicOnly>} />
+          <Route path="/signup" element={<PublicOnly><Signup /></PublicOnly>} />
 
-        <Route
-          path="/app"
-          element={
-            <Protected>
-              <Layout />
-            </Protected>
-          }
-        >
-          <Route index element={<Dashboard />} />
-          <Route path="new-scan" element={<NewScan />} />
-          <Route path="analysis" element={<Analysis />} />
-          <Route path="result/:id" element={<Result />} />
-          <Route path="lesion/:id" element={<LesionVisualization />} />
-          <Route path="history" element={<History />} />
-          <Route path="compare" element={<Compare />} />
-          <Route path="notifications" element={<Notifications />} />
-          <Route path="report/:id" element={<ReportPage />} />
-          <Route path="profile" element={<Profile />} />
-        </Route>
+          <Route
+            path="/app"
+            element={
+              <Protected>
+                <Layout />
+              </Protected>
+            }
+          >
+            <Route index element={<Dashboard />} />
+            <Route path="new-scan" element={<NewScan />} />
+            <Route path="analysis" element={<Analysis />} />
+            <Route path="result/:id" element={<Result />} />
+            <Route path="lesion/:id" element={<LesionVisualization />} />
+            <Route path="history" element={<History />} />
+            <Route path="compare" element={<Compare />} />
+            <Route path="notifications" element={<Notifications />} />
+            <Route path="report/:id" element={<ReportPage />} />
+            <Route path="profile" element={<Profile />} />
+            <Route path="ai-chat" element={<AiChat />} />
+            <Route path="learn" element={<Learn />} />
+          </Route>
 
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </AuthProvider>
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </AuthProvider>
+    </ThemeProvider>
   )
 }

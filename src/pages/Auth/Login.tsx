@@ -1,120 +1,196 @@
 import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
+import { Eye, EyeOff, Zap, Lock, Mail } from 'lucide-react'
 
 export default function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [remember, setRemember] = useState(false)
+  const [showPw, setShowPw] = useState(false)
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
   const { login } = useAuth()
   const nav = useNavigate()
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
+    setError('')
 
     if (!email.trim() || !password.trim()) {
-      alert('Enter both email and password')
+      setError('Please enter both email and password.')
       return
     }
 
     const normalizedEmail = email.trim().toLowerCase()
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-      alert('Please enter a valid email address')
+      setError('Please enter a valid email address.')
       return
     }
 
     if (password.length < 6) {
-      alert('Password must contain at least 6 characters')
+      setError('Password must be at least 6 characters.')
       return
     }
 
+    setLoading(true)
     try {
       await login(normalizedEmail, password, remember)
       nav('/app')
-    } catch (error) {
-      alert(error instanceof Error ? error.message : 'Login failed')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Login failed. Please try again.')
+    } finally {
+      setLoading(false)
     }
   }
 
   return (
     <div className="auth-shell min-h-screen flex items-center justify-center p-4 md:p-8">
-      <div className="w-full max-w-5xl overflow-hidden rounded-[32px] border border-white/10 bg-white/5 shadow-[0_30px_90px_rgba(0,0,0,0.35)] backdrop-blur-sm">
+      <div
+        className="w-full max-w-5xl overflow-hidden rounded-[32px] shadow-[0_40px_80px_rgba(0,0,0,0.5)]"
+        style={{ border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(6,12,26,0.6)', backdropFilter: 'blur(4px)' }}
+      >
         <div className="grid md:grid-cols-[1.1fr_1fr]">
-          <div className="hidden md:flex flex-col justify-between bg-[radial-gradient(circle_at_top_left,_rgba(110,214,230,0.25),_transparent_25%),linear-gradient(145deg,_rgba(9,34,45,0.96),_rgba(19,51,67,0.9))] p-10 text-white">
+          {/* Left panel */}
+          <div
+            className="hidden md:flex flex-col justify-between p-10 text-white"
+            style={{
+              background: 'linear-gradient(145deg, rgba(0,229,204,0.12) 0%, rgba(124,92,255,0.1) 50%, rgba(6,12,26,0.95) 100%)',
+              borderRight: '1px solid rgba(255,255,255,0.06)',
+            }}
+          >
             <div>
-              <div className="text-xs font-semibold uppercase tracking-[0.32em] text-cyan-200">Dermatology AI</div>
-              <h1 className="mt-6 text-4xl font-black tracking-tight">A calmer way to monitor skin health.</h1>
+              <div className="flex items-center gap-3 mb-8">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl"
+                  style={{ background: 'linear-gradient(135deg, #00e5cc, #7c5cff)', boxShadow: '0 0 24px rgba(0,229,204,0.3)' }}>
+                  <Zap size={22} fill="white" className="text-white" />
+                </div>
+                <div>
+                  <div className="text-[9px] font-bold uppercase tracking-[0.3em]" style={{ color: 'rgba(0,229,204,0.7)' }}>Clinical AI</div>
+                  <div className="text-base font-extrabold">DermaPredict</div>
+                </div>
+              </div>
+
+              <h1 className="text-3xl font-black tracking-tight leading-tight mb-4">
+                A calmer way to<br />monitor skin health.
+              </h1>
+              <p className="text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.55)' }}>
+                AI-powered lesion tracking with clinical-grade progress reports and ABCDE analysis.
+              </p>
             </div>
 
-            <div className="mt-10 space-y-4 text-sm text-sky-100/90">
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-md">
-                <div className="font-semibold text-white">Clinical review</div>
-                <div className="mt-1">Track lesion changes with structured progress insight and patient-friendly monitoring.</div>
-              </div>
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-md">
-                <div className="font-semibold text-white">Research readiness</div>
-                <div className="mt-1">AI-assisted insights built for educational and research workflows, not a diagnosis tool.</div>
-              </div>
+            <div className="space-y-3 mt-8">
+              {[
+                { title: 'Computer Vision Analysis', desc: 'Track lesion changes with structured AI insights.' },
+                { title: 'Research Ready', desc: 'Educational prototype — not a diagnosis tool.' },
+              ].map((item) => (
+                <div key={item.title}
+                  className="rounded-2xl p-4"
+                  style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)' }}>
+                  <div className="font-bold text-sm mb-1">{item.title}</div>
+                  <div className="text-xs leading-relaxed" style={{ color: 'rgba(255,255,255,0.5)' }}>{item.desc}</div>
+                </div>
+              ))}
             </div>
           </div>
 
-          <div className="auth-panel w-full p-6 md:p-10">
+          {/* Right panel — form */}
+          <div
+            className="p-6 md:p-10"
+            style={{ background: 'rgba(11,21,40,0.92)', backdropFilter: 'blur(20px)' }}
+          >
             <div className="mb-8 flex items-center justify-between gap-3">
               <div>
-                <div className="text-[11px] font-semibold uppercase tracking-[0.28em] text-slate-400">Welcome back</div>
-                <h2 className="mt-2 text-3xl font-black text-slate-900">Login</h2>
+                <div className="text-[10px] font-bold uppercase tracking-[0.28em] mb-2" style={{ color: 'rgba(0,229,204,0.7)' }}>
+                  Welcome back
+                </div>
+                <h2 className="text-2xl font-black" style={{ color: '#e8f0fe' }}>Sign In</h2>
               </div>
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1db7b2] to-[#73c8ff] shadow-lg shadow-cyan-500/20">
-                <img src="/assets/logo.svg" alt="logo" className="h-6 w-6" />
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl"
+                style={{ background: 'linear-gradient(135deg, #00e5cc, #7c5cff)', boxShadow: '0 0 16px rgba(0,229,204,0.25)' }}>
+                <Zap size={18} fill="white" className="text-white" />
               </div>
             </div>
 
+            {error && (
+              <div className="mb-4 rounded-xl px-4 py-3 text-xs font-semibold"
+                style={{ background: 'rgba(255,94,126,0.12)', border: '1px solid rgba(255,94,126,0.25)', color: '#ff8fa8' }}>
+                {error}
+              </div>
+            )}
+
             <form onSubmit={submit} className="space-y-4">
               <div>
-                <label className="mb-2 block text-sm font-medium text-slate-700">Email</label>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="auth-input w-full rounded-2xl px-4 py-3 text-slate-800 outline-none ring-0 placeholder:text-slate-400 focus:border-teal-400"
-                  autoComplete="email"
-                  placeholder="you@example.com"
-                />
+                <label className="block text-xs font-bold mb-1.5" style={{ color: '#9aaac8' }}>Email Address</label>
+                <div className="relative">
+                  <Mail size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: '#5a6b88' }} />
+                  <input
+                    type="email"
+                    id="login-email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="auth-input w-full rounded-xl pl-10 pr-4 py-3 text-sm"
+                    placeholder="you@example.com"
+                    autoComplete="email"
+                    style={{ color: '#e8f0fe', borderRadius: '12px' }}
+                  />
+                </div>
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-slate-700">Password</label>
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="auth-input w-full rounded-2xl px-4 py-3 text-slate-800 outline-none ring-0 placeholder:text-slate-400 focus:border-teal-400"
-                  autoComplete="current-password"
-                  placeholder="Enter your password"
-                />
+                <label className="block text-xs font-bold mb-1.5" style={{ color: '#9aaac8' }}>Password</label>
+                <div className="relative">
+                  <Lock size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: '#5a6b88' }} />
+                  <input
+                    type={showPw ? 'text' : 'password'}
+                    id="login-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="auth-input w-full rounded-xl pl-10 pr-11 py-3 text-sm"
+                    placeholder="Enter your password"
+                    autoComplete="current-password"
+                    style={{ color: '#e8f0fe', borderRadius: '12px' }}
+                  />
+                  <button type="button" onClick={() => setShowPw(!showPw)}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 transition-colors"
+                    style={{ color: '#5a6b88' }}>
+                    {showPw ? <EyeOff size={15} /> : <Eye size={15} />}
+                  </button>
+                </div>
               </div>
 
-              <div className="flex items-center justify-between text-sm">
-                <label className="flex items-center gap-2 text-slate-600">
-                  <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-4 w-4 rounded border-slate-300 text-teal-600" />
+              <div className="flex items-center justify-between text-xs">
+                <label className="flex items-center gap-2 cursor-pointer" style={{ color: '#9aaac8' }}>
+                  <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)}
+                    className="h-4 w-4 rounded" style={{ accentColor: '#00e5cc' }} />
                   Remember me
                 </label>
-                <a className="font-medium text-teal-700 hover:text-teal-800" href="#">Forgot password?</a>
+                <a className="font-semibold transition-colors" href="#" style={{ color: '#00e5cc' }}>Forgot password?</a>
               </div>
 
-              <div className="pt-2">
-                <button type="submit" className="premium-button w-full rounded-2xl px-4 py-3 text-base font-semibold">
-                  Login to dashboard
+              <div className="pt-1">
+                <button
+                  type="submit"
+                  id="login-submit-btn"
+                  disabled={loading}
+                  className="w-full rounded-xl py-3.5 text-sm font-extrabold premium-button transition-all"
+                  style={{ color: '#060c1a', opacity: loading ? 0.7 : 1 }}
+                >
+                  {loading ? 'Signing in...' : 'Sign In to Dashboard'}
                 </button>
               </div>
             </form>
 
-            <div className="mt-6 text-center text-sm text-slate-600">
-              Don’t have an account? <Link to="/signup" className="font-semibold text-teal-700">Sign up</Link>
+            <div className="mt-6 text-center text-xs" style={{ color: '#5a6b88' }}>
+              Don't have an account?{' '}
+              <Link to="/signup" className="font-bold" style={{ color: '#00e5cc' }}>
+                Create account
+              </Link>
             </div>
 
-            <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50/80 p-3 text-xs text-slate-500">
-              Privacy: This prototype stores minimal browser data for demonstration only.
+            <div className="mt-5 rounded-xl p-3 text-[10px] text-center"
+              style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)', color: '#5a6b88' }}>
+              Privacy: Prototype stores minimal browser data for demonstration only.
             </div>
           </div>
         </div>

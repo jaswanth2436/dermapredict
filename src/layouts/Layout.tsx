@@ -1,28 +1,34 @@
-import React from 'react'
-import { Outlet, useNavigate } from 'react-router-dom'
+import React, { useEffect } from 'react'
+import { Outlet } from 'react-router-dom'
 import Sidebar from '../components/Sidebar'
 import BottomNav from '../components/BottomNav'
 import Header from '../components/Header'
+import { useTheme } from '../hooks/useTheme'
 
 export default function Layout() {
+  const { theme } = useTheme()
+
+  // Apply theme class to documentElement so CSS vars cascade correctly
+  useEffect(() => {
+    document.documentElement.className = theme === 'dark' ? 'theme-dark' : 'theme-light'
+  }, [theme])
+
+  const isDark = theme === 'dark'
+
   return (
-    <div className="min-h-screen flex" style={{ background: 'var(--bg-base)' }}>
-      <div
-        className="flex w-full overflow-hidden"
-        style={{
-          background: 'transparent',
-          minHeight: '100vh',
-        }}
-      >
+    <div
+      className="min-h-screen flex"
+      style={{ background: 'var(--bg-base)', transition: 'background 0.3s ease' }}
+    >
+      <div className="flex w-full overflow-hidden" style={{ minHeight: '100vh' }}>
         <Sidebar />
         <div
           className="flex-1 flex flex-col min-w-0"
           style={{
-            background: `
-              radial-gradient(ellipse 80% 50% at 15% 0%, rgba(0,229,204,0.05) 0%, transparent 50%),
-              radial-gradient(ellipse 60% 50% at 85% 100%, rgba(124,92,255,0.06) 0%, transparent 50%),
-              var(--bg-surface)
-            `,
+            background: isDark
+              ? 'radial-gradient(ellipse 60% 50% at 15% 0%, rgba(0,229,204,0.04) 0%, transparent 50%), var(--bg-surface)'
+              : 'var(--bg-surface)',
+            transition: 'background 0.3s ease',
           }}
         >
           <Header />
