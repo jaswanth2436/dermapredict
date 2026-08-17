@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { resolveApiBaseUrl } from '../config/api'
+import { resolveApiBaseUrl, isStaticDeployment } from '../config/api'
 import { readToken, readScanHistory } from '../utils/appStorage'
 import { ArrowUpRight, ArrowDownRight, Activity, Calendar, ArrowRight, Camera, GitCompare } from 'lucide-react'
 
@@ -14,6 +14,22 @@ export default function Compare() {
 
   useEffect(() => {
     async function load() {
+      if (isStaticDeployment() || !API_BASE) {
+        const cached = readScanHistory()
+        const list = cached.map((c) => ({
+          id: c.id, date: c.date, disease: c.disease, body_location: c.bodyLocation,
+          affected_area: c.affectedArea, image_url: c.imageUrl,
+          progression_risk: c.progressionRisk, risk_score: c.riskScore
+        }))
+        setScans(list)
+        if (list.length > 0) {
+          setA(list[list.length > 1 ? list.length - 2 : 0]?.id)
+          setB(list[list.length - 1]?.id)
+        }
+        setLoading(false)
+        return
+      }
+
       try {
         const token = readToken()
         const response = await fetch(`${API_BASE}/api/scans`, {

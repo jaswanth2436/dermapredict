@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { resolveApiBaseUrl } from '../config/api'
-import { readToken } from '../utils/appStorage'
+import { resolveApiBaseUrl, isStaticDeployment } from '../config/api'
+import { readToken, readScanHistory } from '../utils/appStorage'
 import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
 import { Search, Calendar } from 'lucide-react'
 
@@ -34,6 +34,22 @@ export default function History() {
 
   useEffect(() => {
     async function load() {
+      if (isStaticDeployment() || !API_BASE) {
+        const cached = readScanHistory()
+        setScans(cached.map((c) => ({
+          id: c.id,
+          date: c.date,
+          disease: c.disease,
+          body_location: c.bodyLocation,
+          affected_area: c.affectedArea,
+          image_url: c.imageUrl,
+          progression_risk: c.progressionRisk,
+          risk_score: c.riskScore
+        })))
+        setLoading(false)
+        return
+      }
+
       try {
         const token = readToken()
         const response = await fetch(`${API_BASE}/api/scans`, {
@@ -43,7 +59,17 @@ export default function History() {
         const payload = await response.json()
         setScans(payload.scans || [])
       } catch {
-        setScans([])
+        const cached = readScanHistory()
+        setScans(cached.map((c) => ({
+          id: c.id,
+          date: c.date,
+          disease: c.disease,
+          body_location: c.bodyLocation,
+          affected_area: c.affectedArea,
+          image_url: c.imageUrl,
+          progression_risk: c.progressionRisk,
+          risk_score: c.riskScore
+        })))
       } finally {
         setLoading(false)
       }

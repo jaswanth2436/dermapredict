@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { resolveApiBaseUrl } from '../config/api'
+import { resolveApiBaseUrl, isStaticDeployment } from '../config/api'
 import { useAuth } from '../hooks/useAuth'
-import { readToken, readAnalysisResultById } from '../utils/appStorage'
+import { readToken, readAnalysisResultById, readScanHistory } from '../utils/appStorage'
 import { Download, Printer, Shield, CheckCircle2, ChevronLeft, AlertTriangle } from 'lucide-react'
 
 const API_BASE = resolveApiBaseUrl()
@@ -15,6 +15,29 @@ export default function ReportPage() {
 
   useEffect(() => {
     async function load() {
+      if (isStaticDeployment() || !API_BASE) {
+        const history = readScanHistory()
+        const target = id && id !== 'latest' ? history.find((s) => s.id === id) : history[0]
+        if (target) {
+          setScan({
+            id: target.id,
+            date: target.date,
+            disease: target.disease,
+            confidence: target.confidence,
+            affected_area: target.affectedArea,
+            previous_affected_area: target.previousAffectedArea,
+            progression_risk: target.progressionRisk,
+            risk_score: target.riskScore,
+            body_location: target.bodyLocation,
+            notes: target.notes,
+            patientName: user?.name || 'Patient',
+            patientEmail: user?.email || 'n/a'
+          })
+        }
+        setLoading(false)
+        return
+      }
+
       try {
         const token = readToken()
         const endpoint = id ? `${API_BASE}/api/reports/${id}` : `${API_BASE}/api/reports/latest`
@@ -26,14 +49,31 @@ export default function ReportPage() {
           setScan(payload.report || null)
         }
       } catch {
-        setScan(null)
+        const history = readScanHistory()
+        const target = id && id !== 'latest' ? history.find((s) => s.id === id) : history[0]
+        if (target) {
+          setScan({
+            id: target.id,
+            date: target.date,
+            disease: target.disease,
+            confidence: target.confidence,
+            affected_area: target.affectedArea,
+            previous_affected_area: target.previousAffectedArea,
+            progression_risk: target.progressionRisk,
+            risk_score: target.riskScore,
+            body_location: target.bodyLocation,
+            notes: target.notes,
+            patientName: user?.name || 'Patient',
+            patientEmail: user?.email || 'n/a'
+          })
+        }
       } finally {
         setLoading(false)
       }
     }
 
     load()
-  }, [id])
+  }, [id, user])
 
   function downloadReport() {
     if (!scan) return

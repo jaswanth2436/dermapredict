@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { resolveApiBaseUrl } from '../config/api'
-import { readToken, readAnalysisResultById } from '../utils/appStorage'
+import { resolveApiBaseUrl, isStaticDeployment } from '../config/api'
+import { readToken, readAnalysisResultById, readScanHistory } from '../utils/appStorage'
 import { AnalysisResult, SkinScan } from '../types'
 import {
   Layers, FileText, Activity, ShieldAlert, CheckCircle2,
@@ -65,10 +65,39 @@ export default function Result() {
   useEffect(() => {
     async function load() {
       if (!id) return
-      try {
-        const cached = readAnalysisResultById(id)
-        if (cached) setResult(cached)
+      const cached = readAnalysisResultById(id)
+      const scanHistory = readScanHistory()
+      const matchedScan = scanHistory.find((s) => s.id === id) || scanHistory[0]
 
+      if (cached) setResult(cached)
+      if (matchedScan) {
+        setScan(matchedScan)
+        if (!cached) {
+          setResult({
+            disease: matchedScan.disease,
+            confidence: Number(matchedScan.confidence || 0.9),
+            affectedArea: Number(matchedScan.affectedArea || 0),
+            previousAffectedArea: Number(matchedScan.previousAffectedArea || 0),
+            change: matchedScan.previousAffectedArea != null ? Number((Number(matchedScan.affectedArea) - Number(matchedScan.previousAffectedArea)).toFixed(1)) : 0,
+            progressionRisk: matchedScan.progressionRisk,
+            riskScore: Number(matchedScan.riskScore || 0.5),
+            bodyLocation: matchedScan.bodyLocation,
+            urgencyLevel: matchedScan.urgencyLevel,
+            severityIndex: matchedScan.severityIndex,
+            abcde: matchedScan.abcde,
+            differentialDiagnoses: matchedScan.differentialDiagnoses,
+            features: matchedScan.features,
+            recommendations: matchedScan.recommendations
+          })
+        }
+      }
+
+      if (isStaticDeployment() || !API_BASE) {
+        setLoading(false)
+        return
+      }
+
+      try {
         const token = readToken()
         const response = await fetch(`${API_BASE}/api/scans/${id}`, {
           headers: token ? { Authorization: `Bearer ${token}` } : {}

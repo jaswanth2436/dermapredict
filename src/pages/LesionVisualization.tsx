@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { resolveApiBaseUrl } from '../config/api'
-import { readToken, readAnalysisResultById } from '../utils/appStorage'
+import { resolveApiBaseUrl, isStaticDeployment } from '../config/api'
+import { readToken, readAnalysisResultById, readScanHistory } from '../utils/appStorage'
 import { AnalysisResult, SkinScan } from '../types'
 import { Eye, Layers, ZoomIn, ZoomOut, RotateCcw, AlertTriangle, Activity, ChevronLeft, Info, FileText } from 'lucide-react'
 
@@ -23,12 +23,18 @@ export default function LesionVisualization() {
   useEffect(() => {
     async function load() {
       if (!id) return
-      try {
-        const cachedResult = readAnalysisResultById(id)
-        if (cachedResult) {
-          setResult(cachedResult)
-        }
+      const cachedResult = readAnalysisResultById(id)
+      const history = readScanHistory()
+      const matched = history.find((s) => s.id === id) || history[0]
+      if (cachedResult) setResult(cachedResult)
+      if (matched) setScan(matched)
 
+      if (isStaticDeployment() || !API_BASE) {
+        setLoading(false)
+        return
+      }
+
+      try {
         const token = readToken()
         const response = await fetch(`${API_BASE}/api/scans/${id}`, {
           headers: token ? { Authorization: `Bearer ${token}` } : {}

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts'
 import { Link } from 'react-router-dom'
-import { resolveApiBaseUrl } from '../config/api'
+import { resolveApiBaseUrl, isStaticDeployment } from '../config/api'
 import { readToken, readScanHistory } from '../utils/appStorage'
 import { Camera, Activity, ShieldCheck, ArrowRight, Layers, FileText, Sparkles, TrendingUp, MessageSquare, BookOpen, Zap, ChevronRight } from 'lucide-react'
 
@@ -107,6 +107,32 @@ export default function Dashboard() {
 
   useEffect(() => {
     async function load() {
+      if (isStaticDeployment() || !API_BASE) {
+        const history = readScanHistory()
+        const latestItem = history[0] || null
+        const trendList = history.slice(0, 6).reverse().map((s) => ({
+          date: s.date ? s.date.slice(5) : 'N/A',
+          affected: Number(s.affectedArea || 0)
+        }))
+        setDashboard({
+          latest: latestItem ? {
+            id: latestItem.id,
+            date: latestItem.date,
+            disease: latestItem.disease,
+            confidence: latestItem.confidence,
+            affected_area: latestItem.affectedArea,
+            progression_risk: latestItem.progressionRisk,
+            risk_score: latestItem.riskScore,
+            body_location: latestItem.bodyLocation,
+            image_url: latestItem.imageUrl
+          } : null,
+          trend: trendList,
+          totalScans: history.length
+        })
+        setLoading(false)
+        return
+      }
+
       try {
         const token = readToken()
         const response = await fetch(`${API_BASE}/api/dashboard`, {
