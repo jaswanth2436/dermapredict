@@ -29,7 +29,7 @@ export default function Analysis() {
       // Animate through steps
       for (let i = 0; i < STEPS.length; i++) {
         setStep(i)
-        await new Promise((r) => setTimeout(r, 750))
+        await new Promise((r) => setTimeout(r, 650))
       }
 
       const stateObj = location.state as any
@@ -46,7 +46,7 @@ export default function Analysis() {
         id: storedScan?.id || scanDraft.id,
         date: new Date().toISOString().slice(0, 10),
         bodyLocation: scanDraft.location || result.bodyLocation || 'Arm',
-        imageUrl: storedScan?.image_url || '/assets/sample4.jpg',
+        imageUrl: storedScan?.image_url || 'assets/sample4.jpg',
         disease: result.disease,
         confidence: result.confidence,
         affectedArea: result.affectedArea,
@@ -77,7 +77,6 @@ export default function Analysis() {
     <div className="max-w-2xl mx-auto flex flex-col items-center justify-center min-h-[70vh] space-y-8 animate-fade-in-up">
       {/* Central pulsing ring */}
       <div className="relative flex items-center justify-center">
-        {/* Outer rings */}
         {[0, 1, 2].map((i) => (
           <div
             key={i}
@@ -85,21 +84,20 @@ export default function Analysis() {
             style={{
               width: `${100 + i * 40}px`,
               height: `${100 + i * 40}px`,
-              border: `1px solid rgba(0,229,204,${0.3 - i * 0.08})`,
+              border: `1px solid var(--teal)`,
+              opacity: 0.3 - i * 0.08,
               animation: `ripple ${1.5 + i * 0.5}s ease-out ${i * 0.3}s infinite`,
             }}
           />
         ))}
-        {/* Center brain icon */}
         <div
-          className="flex h-20 w-20 items-center justify-center rounded-3xl z-10 relative"
+          className="flex h-20 w-20 items-center justify-center rounded-3xl z-10 relative shadow-lg"
           style={{
-            background: 'linear-gradient(135deg, rgba(0,229,204,0.2), rgba(124,92,255,0.2))',
-            border: '1px solid rgba(0,229,204,0.3)',
-            boxShadow: '0 0 40px rgba(0,229,204,0.25)',
+            background: 'linear-gradient(135deg, var(--teal-dim), var(--violet-dim))',
+            border: '1px solid var(--glass-border-strong)',
           }}
         >
-          <Brain size={36} style={{ color: '#00e5cc' }} className="animate-pulse" />
+          <Brain size={36} style={{ color: 'var(--teal)' }} className="animate-pulse" />
         </div>
       </div>
 
@@ -109,19 +107,12 @@ export default function Analysis() {
           AI Analysis in Progress
         </h2>
         <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
-          Computer vision engine processing your image...
+          Computer vision engine processing morphological features...
         </p>
       </div>
 
       {/* Steps list */}
-      <div
-        className="w-full rounded-3xl p-6 space-y-3"
-        style={{
-          background: 'rgba(15,28,55,0.72)',
-          border: '1px solid rgba(255,255,255,0.07)',
-          backdropFilter: 'blur(16px)',
-        }}
-      >
+      <div className="w-full premium-card rounded-3xl p-6 space-y-3">
         {STEPS.map((s, i) => {
           const status = i < step ? 'done' : i === step ? 'active' : 'pending'
           return (
@@ -130,10 +121,10 @@ export default function Analysis() {
               className="flex items-center gap-4 rounded-2xl px-4 py-3 transition-all duration-300"
               style={{
                 background: status === 'active'
-                  ? 'rgba(0,229,204,0.08)'
+                  ? 'var(--teal-dim)'
                   : 'transparent',
                 border: status === 'active'
-                  ? '1px solid rgba(0,229,204,0.2)'
+                  ? '1px solid var(--glass-border-strong)'
                   : '1px solid transparent',
               }}
             >
@@ -142,10 +133,10 @@ export default function Analysis() {
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-all"
                 style={
                   status === 'done'
-                    ? { background: 'rgba(0,232,125,0.15)', color: '#00e87d' }
+                    ? { background: 'rgba(0,232,125,0.15)', color: 'var(--emerald)' }
                     : status === 'active'
-                    ? { background: 'rgba(0,229,204,0.15)', color: '#00e5cc' }
-                    : { background: 'rgba(255,255,255,0.04)', color: 'var(--text-muted)' }
+                    ? { background: 'var(--teal-dim)', color: 'var(--teal)' }
+                    : { background: 'var(--bg-subtle)', color: 'var(--text-muted)' }
                 }
               >
                 {status === 'done' ? (
@@ -162,7 +153,7 @@ export default function Analysis() {
                 <div
                   className="text-sm font-bold"
                   style={{
-                    color: status === 'done' ? '#00e87d' : status === 'active' ? '#00e5cc' : 'var(--text-muted)',
+                    color: status === 'done' ? 'var(--emerald)' : status === 'active' ? 'var(--teal)' : 'var(--text-muted)',
                   }}
                 >
                   {s.label}
@@ -176,7 +167,7 @@ export default function Analysis() {
               {status === 'active' && (
                 <div
                   className="h-2 w-2 rounded-full shrink-0"
-                  style={{ background: '#00e5cc', boxShadow: '0 0 8px #00e5cc' }}
+                  style={{ background: 'var(--teal)' }}
                 />
               )}
             </div>
@@ -188,15 +179,14 @@ export default function Analysis() {
       <div className="w-full space-y-2">
         <div className="flex justify-between text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
           <span>Processing</span>
-          <span>{Math.round(((step + 1) / STEPS.length) * 100)}%</span>
+          <span style={{ color: 'var(--teal)', fontWeight: 700 }}>{Math.round(((step + 1) / STEPS.length) * 100)}%</span>
         </div>
-        <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.07)' }}>
+        <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--bg-subtle-hover)' }}>
           <div
             className="h-full rounded-full transition-all duration-500"
             style={{
               width: `${Math.round(((step + 1) / STEPS.length) * 100)}%`,
-              background: 'linear-gradient(90deg, #00e5cc, #7c5cff)',
-              boxShadow: '0 0 12px rgba(0,229,204,0.4)',
+              background: 'linear-gradient(90deg, var(--teal), var(--violet))',
             }}
           />
         </div>

@@ -1,4 +1,5 @@
 import { AnalysisResult, SkinScan } from '../types'
+import { sampleScans } from '../data/sampleData'
 
 export const STORAGE_KEYS = {
   user: 'derma_user',
@@ -81,7 +82,7 @@ export function readScanHistory(): SkinScan[] {
   if (session && Array.isArray(session) && session.length > 0) return session
   const local = readStorage<SkinScan[] | null>(localStorage, STORAGE_KEYS.scans, null)
   if (local && Array.isArray(local) && local.length > 0) return local
-  return []
+  return sampleScans
 }
 
 export function writeScanHistory(scans: SkinScan[]) {
