@@ -37,17 +37,17 @@ export default function Profile() {
     : 'U'
 
   const stats = [
-    { label: 'Total Scans', value: '—', icon: Camera, color: '#00e5cc' },
-    { label: 'Day Streak', value: '7', icon: Flame, color: '#ffb547' },
-    { label: 'Conditions', value: '—', icon: Activity, color: '#7c5cff' },
-    { label: 'Risk Score Avg', value: '—', icon: BarChart3, color: '#ff5e7e' },
+    { label: 'Total Scans', value: '—', icon: Camera, color: 'var(--teal)' },
+    { label: 'Day Streak', value: '7', icon: Flame, color: 'var(--amber)' },
+    { label: 'Conditions', value: '—', icon: Activity, color: 'var(--violet)' },
+    { label: 'Risk Score Avg', value: '—', icon: BarChart3, color: 'var(--rose)' },
   ]
 
   return (
     <div className="max-w-2xl space-y-6 pb-24 md:pb-0 animate-fade-in-up">
       {/* Header */}
       <div>
-        <div className="text-[10px] font-bold uppercase tracking-[0.28em] mb-1" style={{ color: '#00e5cc' }}>
+        <div className="text-[10px] font-bold uppercase tracking-[0.28em] mb-1" style={{ color: 'var(--teal)' }}>
           Account
         </div>
         <h2 className="text-3xl font-black" style={{ color: 'var(--text-primary)' }}>
@@ -59,22 +59,17 @@ export default function Profile() {
       <div
         className="relative rounded-3xl p-6 overflow-hidden"
         style={{
-          background: 'linear-gradient(135deg, rgba(0,229,204,0.1), rgba(124,92,255,0.08))',
-          border: '1px solid rgba(0,229,204,0.2)',
+          background: 'linear-gradient(135deg, var(--teal-dim), var(--violet-dim))',
+          border: '1px solid var(--glass-border-strong)',
         }}
       >
-        {/* Ambient orb */}
-        <div className="absolute -top-12 -right-12 h-48 w-48 rounded-full pointer-events-none"
-          style={{ background: 'radial-gradient(circle, rgba(0,229,204,0.1), transparent 70%)' }} />
-
         <div className="flex items-center gap-5 relative z-10">
           {/* Avatar */}
           <div className="relative">
             <div
-              className="h-20 w-20 rounded-[24px] flex items-center justify-center text-2xl font-black"
+              className="h-20 w-20 rounded-[24px] flex items-center justify-center text-2xl font-black shadow-lg"
               style={{
-                background: 'linear-gradient(135deg, #00e5cc, #7c5cff)',
-                boxShadow: '0 0 32px rgba(0,229,204,0.3)',
+                background: 'linear-gradient(135deg, var(--teal), var(--violet))',
                 color: '#fff',
               }}
             >
@@ -93,7 +88,7 @@ export default function Profile() {
             <div className="mt-2 flex items-center gap-2">
               <span
                 className="text-[11px] font-bold rounded-full px-2.5 py-1"
-                style={{ background: 'rgba(0,229,204,0.12)', border: '1px solid rgba(0,229,204,0.25)', color: '#00e5cc' }}
+                style={{ background: 'var(--teal-dim)', border: '1px solid var(--glass-border-strong)', color: 'var(--teal)' }}
               >
                 ✓ Verified Patient
               </span>
@@ -103,7 +98,7 @@ export default function Profile() {
           <button
             onClick={() => setEditing(!editing)}
             className="p-2.5 rounded-xl transition-all shrink-0"
-            style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', color: 'var(--text-muted)' }}
+            style={{ background: 'var(--bg-subtle)', border: '1px solid var(--glass-border)', color: 'var(--text-secondary)' }}
           >
             {editing ? <X size={18} /> : <Edit3 size={18} />}
           </button>
@@ -116,10 +111,9 @@ export default function Profile() {
           <div
             key={s.label}
             className="premium-card rounded-2xl p-3 text-center"
-            style={{ borderColor: `${s.color}20` }}
           >
             <div className="flex h-8 w-8 items-center justify-center rounded-xl mx-auto mb-2"
-              style={{ background: `${s.color}15`, color: s.color }}>
+              style={{ background: 'var(--bg-subtle-hover)', color: s.color }}>
               <s.icon size={15} />
             </div>
             <div className="text-lg font-black" style={{ color: s.color }}>{s.value}</div>
@@ -144,10 +138,10 @@ export default function Profile() {
             <div
               key={field.label}
               className="flex items-center gap-3 rounded-xl px-4 py-3"
-              style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}
+              style={{ background: 'var(--bg-subtle)', border: '1px solid var(--glass-border)' }}
             >
               <div className="flex h-8 w-8 items-center justify-center rounded-lg shrink-0"
-                style={{ background: 'rgba(0,229,204,0.1)', color: '#00e5cc' }}>
+                style={{ background: 'var(--teal-dim)', color: 'var(--teal)' }}>
                 <field.icon size={15} />
               </div>
               <div className="flex-1 min-w-0">
@@ -180,26 +174,26 @@ export default function Profile() {
               onClick={() => setSkinType(ft.id)}
               className="flex flex-col items-center gap-1.5 rounded-xl p-2.5 transition-all"
               style={skinType === ft.id ? {
-                background: 'rgba(0,229,204,0.12)',
-                border: '1px solid rgba(0,229,204,0.35)',
-                transform: 'scale(1.05)',
+                background: 'var(--teal-dim)',
+                border: '1px solid var(--teal)',
+                transform: 'scale(1.04)',
               } : {
-                background: 'rgba(255,255,255,0.03)',
-                border: '1px solid rgba(255,255,255,0.07)',
+                background: 'var(--bg-subtle)',
+                border: '1px solid var(--glass-border)',
               }}
             >
               <div
-                className="h-8 w-8 rounded-full"
-                style={{ background: ft.color, border: skinType === ft.id ? '2px solid #00e5cc' : '2px solid rgba(255,255,255,0.1)' }}
+                className="h-8 w-8 rounded-full shadow-sm"
+                style={{ background: ft.color, border: skinType === ft.id ? '2px solid var(--teal)' : '2px solid var(--glass-border)' }}
               />
-              <div className="text-[9px] font-bold" style={{ color: skinType === ft.id ? '#00e5cc' : 'var(--text-muted)' }}>
+              <div className="text-[9px] font-bold" style={{ color: skinType === ft.id ? 'var(--teal)' : 'var(--text-muted)' }}>
                 {ft.label}
               </div>
             </button>
           ))}
         </div>
         <div className="text-[11px] px-2" style={{ color: 'var(--text-muted)' }}>
-          Selected: <span style={{ color: '#00e5cc' }}>{FITZPATRICK_TYPES[skinType - 1]?.desc}</span>
+          Selected: <span style={{ color: 'var(--teal)', fontWeight: 700 }}>{FITZPATRICK_TYPES[skinType - 1]?.desc}</span>
         </div>
       </div>
 
@@ -234,8 +228,7 @@ export default function Profile() {
             </div>
             <button
               onClick={() => setEditing(false)}
-              className="w-full rounded-xl py-2.5 text-sm font-bold premium-button"
-              style={{ color: '#060c1a' }}
+              className="w-full rounded-xl py-2.5 text-sm font-bold premium-button shadow-md"
             >
               <Save size={15} className="inline mr-2" />
               Save Changes
@@ -251,14 +244,8 @@ export default function Profile() {
         className="w-full flex items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-bold transition-all"
         style={{
           background: 'rgba(255,94,126,0.08)',
-          border: '1px solid rgba(255,94,126,0.2)',
-          color: '#ff8fa8',
-        }}
-        onMouseEnter={(e) => {
-          (e.currentTarget as HTMLElement).style.background = 'rgba(255,94,126,0.15)'
-        }}
-        onMouseLeave={(e) => {
-          (e.currentTarget as HTMLElement).style.background = 'rgba(255,94,126,0.08)'
+          border: '1px solid rgba(255,94,126,0.25)',
+          color: 'var(--rose)',
         }}
       >
         <LogOut size={17} />

@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Bell, AlertTriangle, CheckCircle2, Info, Clock, X, TrendingUp, Calendar, Flame } from 'lucide-react'
+import { Bell, AlertTriangle, CheckCircle2, Info, Clock, X, TrendingUp, Calendar } from 'lucide-react'
 
 type Notif = {
   id: number
@@ -54,10 +54,10 @@ const INITIAL_NOTIFICATIONS: Notif[] = [
 ]
 
 const LEVEL_CONFIG = {
-  urgent: { icon: AlertTriangle, color: '#ff5e7e', bg: 'rgba(255,94,126,0.1)', border: 'rgba(255,94,126,0.2)' },
-  warning: { icon: TrendingUp, color: '#ffb547', bg: 'rgba(255,181,71,0.1)', border: 'rgba(255,181,71,0.2)' },
-  success: { icon: CheckCircle2, color: '#00e87d', bg: 'rgba(0,232,125,0.1)', border: 'rgba(0,232,125,0.2)' },
-  info: { icon: Info, color: '#38b2f8', bg: 'rgba(56,178,248,0.1)', border: 'rgba(56,178,248,0.2)' },
+  urgent: { icon: AlertTriangle, color: 'var(--rose)', bg: 'rgba(255,94,126,0.1)', border: 'rgba(255,94,126,0.25)' },
+  warning: { icon: TrendingUp, color: 'var(--amber)', bg: 'rgba(255,181,71,0.1)', border: 'rgba(255,181,71,0.25)' },
+  success: { icon: CheckCircle2, color: 'var(--emerald)', bg: 'rgba(0,232,125,0.1)', border: 'rgba(0,232,125,0.25)' },
+  info: { icon: Info, color: 'var(--sky)', bg: 'rgba(56,178,248,0.1)', border: 'rgba(56,178,248,0.25)' },
 }
 
 export default function Notifications() {
@@ -74,7 +74,7 @@ export default function Notifications() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <div className="text-[10px] font-bold uppercase tracking-[0.28em] mb-1" style={{ color: '#00e5cc' }}>
+          <div className="text-[10px] font-bold uppercase tracking-[0.28em] mb-1" style={{ color: 'var(--teal)' }}>
             Smart Alerts
           </div>
           <h2 className="text-3xl font-black" style={{ color: 'var(--text-primary)' }}>
@@ -84,7 +84,7 @@ export default function Notifications() {
         {unread > 0 && (
           <span
             className="rounded-full px-3 py-1 text-xs font-extrabold"
-            style={{ background: 'rgba(255,94,126,0.15)', border: '1px solid rgba(255,94,126,0.3)', color: '#ff8fa8' }}
+            style={{ background: 'rgba(255,94,126,0.12)', border: '1px solid rgba(255,94,126,0.3)', color: 'var(--rose)' }}
           >
             {unread} unread
           </span>
@@ -93,47 +93,46 @@ export default function Notifications() {
 
       {/* Streak Banner */}
       <div
-        className="rounded-2xl p-4 flex items-center gap-4"
+        className="rounded-2xl p-4 flex items-center gap-4 shadow-sm"
         style={{
-          background: 'linear-gradient(135deg, rgba(255,181,71,0.12), rgba(255,94,126,0.08))',
-          border: '1px solid rgba(255,181,71,0.2)',
+          background: 'linear-gradient(135deg, rgba(255,181,71,0.14), rgba(255,94,126,0.08))',
+          border: '1px solid rgba(255,181,71,0.3)',
         }}
       >
         <div
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-2xl"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-2xl shadow-sm"
           style={{ background: 'rgba(255,181,71,0.2)', border: '1px solid rgba(255,181,71,0.3)' }}
         >
           🔥
         </div>
         <div className="flex-1">
-          <div className="text-sm font-bold" style={{ color: '#ffb547' }}>
+          <div className="text-sm font-bold" style={{ color: 'var(--amber)' }}>
             {streak}-Day Monitoring Streak!
           </div>
-          <div className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
+          <div className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>
             You've been actively tracking your skin health. Keep going!
           </div>
         </div>
-        <div className="text-3xl font-black" style={{ color: '#ffb547' }}>
+        <div className="text-3xl font-black" style={{ color: 'var(--amber)' }}>
           {streak}
         </div>
       </div>
 
       {/* Next Scan Reminder */}
       <div
-        className="rounded-2xl p-4 flex items-center gap-4"
-        style={{ background: 'rgba(0,229,204,0.06)', border: '1px solid rgba(0,229,204,0.15)' }}
+        className="rounded-2xl p-4 flex items-center gap-4 shadow-sm"
+        style={{ background: 'var(--teal-dim)', border: '1px solid var(--glass-border-strong)' }}
       >
-        <Calendar size={22} style={{ color: '#00e5cc', flexShrink: 0 }} />
+        <Calendar size={22} style={{ color: 'var(--teal)', flexShrink: 0 }} />
         <div className="flex-1">
           <div className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>Next Recommended Scan</div>
           <div className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
-            In 2 days — Sept 15, 2026 for optimal 30-day monitoring cycle
+            In 2 days — optimal 30-day monitoring cycle
           </div>
         </div>
         <a
           href="/app/new-scan"
-          className="rounded-xl px-3.5 py-1.5 text-xs font-bold shrink-0"
-          style={{ background: 'rgba(0,229,204,0.15)', border: '1px solid rgba(0,229,204,0.3)', color: '#00e5cc' }}
+          className="rounded-xl px-3.5 py-1.5 text-xs font-bold shrink-0 premium-button shadow-sm"
         >
           Scan Now
         </a>
@@ -152,24 +151,24 @@ export default function Notifications() {
           return (
             <div
               key={notif.id}
-              className="rounded-2xl p-4 transition-all"
+              className="rounded-2xl p-4 transition-all shadow-sm cursor-pointer"
               style={{
-                background: notif.read ? 'rgba(255,255,255,0.02)' : cfg.bg,
-                border: `1px solid ${notif.read ? 'rgba(255,255,255,0.06)' : cfg.border}`,
-                opacity: notif.read ? 0.65 : 1,
+                background: notif.read ? 'var(--bg-subtle)' : cfg.bg,
+                border: `1px solid ${notif.read ? 'var(--glass-border)' : cfg.border}`,
+                opacity: notif.read ? 0.75 : 1,
               }}
               onClick={() => markRead(notif.id)}
             >
               <div className="flex items-start gap-3">
                 <div
                   className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl mt-0.5"
-                  style={{ background: `${cfg.color}18`, color: cfg.color }}
+                  style={{ background: 'var(--bg-card)', color: cfg.color, border: `1px solid ${cfg.border}` }}
                 >
                   <cfg.icon size={17} />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start justify-between gap-2">
-                    <div className="text-sm font-bold leading-tight" style={{ color: notif.read ? 'var(--text-muted)' : 'var(--text-primary)' }}>
+                    <div className="text-sm font-bold leading-tight" style={{ color: 'var(--text-primary)' }}>
                       {notif.title}
                     </div>
                     <button
@@ -180,7 +179,7 @@ export default function Notifications() {
                       <X size={14} />
                     </button>
                   </div>
-                  <div className="text-xs mt-1.5 leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                  <div className="text-xs mt-1.5 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
                     {notif.detail}
                   </div>
                   <div className="flex items-center gap-1.5 mt-2">
@@ -189,7 +188,7 @@ export default function Notifications() {
                     {!notif.read && (
                       <span
                         className="ml-2 h-2 w-2 rounded-full"
-                        style={{ background: cfg.color, boxShadow: `0 0 6px ${cfg.color}` }}
+                        style={{ background: cfg.color }}
                       />
                     )}
                   </div>

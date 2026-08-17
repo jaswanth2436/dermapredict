@@ -20,20 +20,20 @@ const items = [
 export default function Sidebar() {
   return (
     <aside
-      className="hidden md:flex md:flex-col w-64 shrink-0"
+      className="hidden md:flex md:flex-col w-64 shrink-0 transition-colors duration-200"
       style={{
-        background: 'rgba(6,12,26,0.85)',
-        borderRight: '1px solid rgba(255,255,255,0.06)',
+        background: 'var(--glass-bg)',
+        borderRight: '1px solid var(--glass-border)',
         backdropFilter: 'blur(20px)',
       }}
     >
       {/* Logo */}
       <div className="px-5 pt-6 pb-5 flex items-center gap-3">
         <div
-          className="flex h-11 w-11 items-center justify-center rounded-2xl shrink-0 animate-pulse-ring"
+          className="flex h-11 w-11 items-center justify-center rounded-2xl shrink-0"
           style={{
-            background: 'linear-gradient(135deg, #00e5cc 0%, #7c5cff 100%)',
-            boxShadow: '0 0 20px rgba(0,229,204,0.3)',
+            background: 'linear-gradient(135deg, var(--teal) 0%, var(--violet) 100%)',
+            boxShadow: '0 0 20px var(--teal-dim)',
           }}
         >
           <Zap size={20} className="text-white" fill="white" />
@@ -49,7 +49,7 @@ export default function Sidebar() {
       </div>
 
       <div className="px-3 mb-2">
-        <div className="h-px" style={{ background: 'rgba(255,255,255,0.05)' }} />
+        <div className="h-px" style={{ background: 'var(--glass-border)' }} />
       </div>
 
       {/* Nav */}
@@ -67,22 +67,22 @@ export default function Sidebar() {
           >
             <div
               className="nav-icon-wrap flex h-8 w-8 items-center justify-center rounded-lg shrink-0 transition-all"
-              style={{ background: 'rgba(255,255,255,0.05)' }}
+              style={{ background: 'var(--bg-subtle)' }}
             >
               <it.icon size={16} />
             </div>
-            <span className="flex-1">{it.label}</span>
+            <span className="flex-1 truncate">{it.label}</span>
             {it.badge && (
               <span
                 className="text-[10px] font-bold px-1.5 py-0.5 rounded-full"
                 style={{
                   background: it.badge === 'AI'
-                    ? 'linear-gradient(135deg, rgba(124,92,255,0.4), rgba(0,229,204,0.3))'
-                    : 'rgba(255,94,126,0.25)',
+                    ? 'var(--violet-dim)'
+                    : 'rgba(255,94,126,0.18)',
                   border: it.badge === 'AI'
-                    ? '1px solid rgba(124,92,255,0.4)'
-                    : '1px solid rgba(255,94,126,0.35)',
-                  color: it.badge === 'AI' ? '#a78bff' : '#ff8fa8',
+                    ? '1px solid var(--violet-dim)'
+                    : '1px solid rgba(255,94,126,0.3)',
+                  color: it.badge === 'AI' ? 'var(--violet)' : 'var(--rose)',
                 }}
               >
                 {it.badge}
@@ -97,11 +97,11 @@ export default function Sidebar() {
         <div
           className="rounded-xl p-3 text-center"
           style={{
-            background: 'rgba(0,229,204,0.05)',
-            border: '1px solid rgba(0,229,204,0.12)',
+            background: 'var(--teal-dim)',
+            border: '1px solid var(--glass-border-strong)',
           }}
         >
-          <div className="text-[10px] font-bold uppercase tracking-widest mb-1" style={{ color: 'var(--text-muted)' }}>
+          <div className="text-[10px] font-bold uppercase tracking-widest mb-1" style={{ color: 'var(--teal)' }}>
             Research Prototype
           </div>
           <div className="text-[11px] leading-tight" style={{ color: 'var(--text-muted)' }}>

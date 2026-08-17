@@ -6,7 +6,7 @@ import { AnalysisResult, SkinScan } from '../types'
 import {
   Layers, FileText, Activity, ShieldAlert, CheckCircle2,
   ChevronRight, ArrowUpRight, ArrowDownRight, AlertTriangle,
-  Share2, Copy, Zap, Brain
+  Copy, Brain
 } from 'lucide-react'
 
 const API_BASE = resolveApiBaseUrl()
@@ -21,13 +21,13 @@ function RiskGauge({ value, max = 100, color }: { value: number; max?: number; c
   return (
     <div className="relative" style={{ width: 88, height: 88 }}>
       <svg width={88} height={88} viewBox="0 0 88 88">
-        <circle cx={44} cy={44} r={radius} fill="none" stroke="rgba(255,255,255,0.07)" strokeWidth={8}
+        <circle cx={44} cy={44} r={radius} fill="none" stroke="var(--glass-border)" strokeWidth={8}
           strokeDasharray={`${arc} ${circumference}`} strokeDashoffset={0}
           transform="rotate(135, 44, 44)" strokeLinecap="round" />
         <circle cx={44} cy={44} r={radius} fill="none" stroke={color} strokeWidth={8}
           strokeDasharray={`${arc} ${circumference}`} strokeDashoffset={offset}
           transform="rotate(135, 44, 44)" strokeLinecap="round"
-          style={{ filter: `drop-shadow(0 0 6px ${color})`, transition: 'stroke-dashoffset 1s ease' }} />
+          style={{ transition: 'stroke-dashoffset 1s ease' }} />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center mt-1">
         <div className="text-lg font-black" style={{ color }}>{value}</div>
@@ -45,10 +45,10 @@ function MetricBar({ label, value, color, max = 100 }: { label: string; value: n
         <span style={{ color: 'var(--text-muted)' }}>{label}</span>
         <span className="font-bold" style={{ color }}>{value}{max !== 100 ? ` mm` : '%'}</span>
       </div>
-      <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.07)' }}>
+      <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--bg-subtle-hover)' }}>
         <div
           className="h-full rounded-full transition-all duration-700"
-          style={{ width: `${pct}%`, background: color, boxShadow: `0 0 6px ${color}60` }}
+          style={{ width: `${pct}%`, background: color }}
         />
       </div>
     </div>
@@ -114,7 +114,7 @@ export default function Result() {
     return (
       <div className="max-w-5xl flex items-center justify-center min-h-[40vh]">
         <div className="space-y-3 text-center">
-          <Brain size={40} style={{ color: '#00e5cc' }} className="animate-pulse mx-auto" />
+          <Brain size={40} style={{ color: 'var(--teal)' }} className="animate-pulse mx-auto" />
           <div className="text-sm" style={{ color: 'var(--text-muted)' }}>Loading diagnostic result...</div>
         </div>
       </div>
@@ -125,11 +125,11 @@ export default function Result() {
     return (
       <div className="max-w-3xl space-y-4">
         <div className="premium-card rounded-3xl p-6 text-center">
-          <AlertTriangle size={32} style={{ color: '#ffb547' }} className="mx-auto mb-3" />
+          <AlertTriangle size={32} style={{ color: 'var(--amber)' }} className="mx-auto mb-3" />
           <div className="font-semibold" style={{ color: 'var(--text-primary)' }}>
             No scan result found for this ID.
           </div>
-          <Link to="/app/new-scan" className="mt-4 inline-flex items-center gap-2 text-sm font-bold" style={{ color: '#00e5cc' }}>
+          <Link to="/app/new-scan" className="mt-4 inline-flex items-center gap-2 text-sm font-bold" style={{ color: 'var(--teal)' }}>
             Run a New Scan →
           </Link>
         </div>
@@ -159,13 +159,13 @@ export default function Result() {
     ? Number(((scan.affectedArea || 0) - scan.previousAffectedArea).toFixed(1)) : 0)
 
   const riskPct = Math.round(result.riskScore * 100)
-  const riskColor = riskPct >= 75 ? '#ff5e7e' : riskPct >= 50 ? '#ffb547' : '#00e5cc'
+  const riskColor = riskPct >= 75 ? 'var(--rose)' : riskPct >= 50 ? 'var(--amber)' : 'var(--teal)'
 
   const urgencyConfig: Record<string, { color: string; bg: string; label: string }> = {
-    Urgent: { color: '#ff5e7e', bg: 'rgba(255,94,126,0.12)', label: 'URGENT – Seek care immediately' },
-    High: { color: '#ffb547', bg: 'rgba(255,181,71,0.12)', label: 'HIGH RISK – See a doctor soon' },
-    Moderate: { color: '#00e5cc', bg: 'rgba(0,229,204,0.1)', label: 'MODERATE – Monitor closely' },
-    Low: { color: '#00e87d', bg: 'rgba(0,232,125,0.1)', label: 'LOW – Routine monitoring' },
+    Urgent: { color: 'var(--rose)', bg: 'rgba(255,94,126,0.12)', label: 'URGENT – Seek care immediately' },
+    High: { color: 'var(--amber)', bg: 'rgba(255,181,71,0.12)', label: 'HIGH RISK – See a doctor soon' },
+    Moderate: { color: 'var(--teal)', bg: 'var(--teal-dim)', label: 'MODERATE – Monitor closely' },
+    Low: { color: 'var(--emerald)', bg: 'rgba(0,232,125,0.12)', label: 'LOW – Routine monitoring' },
   }
   const urgency = urgencyConfig[result.urgencyLevel || 'Moderate'] || urgencyConfig.Moderate
 
@@ -180,7 +180,7 @@ export default function Result() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <div className="text-[10px] font-bold uppercase tracking-[0.28em] mb-1" style={{ color: '#00e5cc' }}>
+          <div className="text-[10px] font-bold uppercase tracking-[0.28em] mb-1" style={{ color: 'var(--teal)' }}>
             AI Diagnostic Report
           </div>
           <h1 className="text-3xl font-black tracking-tight" style={{ color: 'var(--text-primary)' }}>
@@ -190,24 +190,23 @@ export default function Result() {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             to={`/app/lesion/${id}`}
-            className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold premium-button"
-            style={{ color: '#060c1a' }}
+            className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold premium-button shadow-sm"
           >
             <Layers size={14} /> AI Canvas Overlay
           </Link>
           <Link
             to={`/app/report/${id}`}
             className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold"
-            style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', color: 'var(--text-secondary)' }}
+            style={{ background: 'var(--bg-subtle)', border: '1px solid var(--glass-border)', color: 'var(--text-secondary)' }}
           >
             <FileText size={14} /> Export Report
           </Link>
           <button
             onClick={copyLink}
             className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all"
-            style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', color: 'var(--text-secondary)' }}
+            style={{ background: 'var(--bg-subtle)', border: '1px solid var(--glass-border)', color: 'var(--text-secondary)' }}
           >
-            {copied ? <CheckCircle2 size={14} style={{ color: '#00e87d' }} /> : <Copy size={14} />}
+            {copied ? <CheckCircle2 size={14} style={{ color: 'var(--emerald)' }} /> : <Copy size={14} />}
             {copied ? 'Copied!' : 'Copy Link'}
           </button>
         </div>
@@ -216,7 +215,7 @@ export default function Result() {
       {/* Urgency Ribbon */}
       <div
         className="rounded-2xl px-5 py-3 flex items-center gap-3"
-        style={{ background: urgency.bg, border: `1px solid ${urgency.color}30` }}
+        style={{ background: urgency.bg, border: `1px solid ${urgency.color}` }}
       >
         <AlertTriangle size={18} style={{ color: urgency.color, flexShrink: 0 }} />
         <span className="text-sm font-bold" style={{ color: urgency.color }}>{urgency.label}</span>
@@ -261,7 +260,6 @@ export default function Result() {
 
         {/* Metrics */}
         <div className="flex flex-col justify-between space-y-4">
-          {/* Primary Classification */}
           <div>
             <div className="flex items-center justify-between mb-2">
               <span className="text-[10px] font-bold uppercase tracking-widest" style={{ color: 'var(--text-muted)' }}>
@@ -269,7 +267,7 @@ export default function Result() {
               </span>
               <span
                 className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold"
-                style={{ background: 'rgba(0,232,125,0.12)', border: '1px solid rgba(0,232,125,0.25)', color: '#00e87d' }}
+                style={{ background: 'var(--teal-dim)', border: '1px solid var(--glass-border-strong)', color: 'var(--teal)' }}
               >
                 <CheckCircle2 size={12} /> {Math.round(result.confidence * 100)}% Match
               </span>
@@ -281,18 +279,18 @@ export default function Result() {
 
           {/* Metric Grid */}
           <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-2xl p-4" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)' }}>
+            <div className="rounded-2xl p-4" style={{ background: 'var(--bg-subtle)', border: '1px solid var(--glass-border)' }}>
               <div className="text-[10px] font-bold uppercase tracking-wider mb-1" style={{ color: 'var(--text-muted)' }}>Affected Area</div>
-              <div className="text-2xl font-black" style={{ color: '#00e5cc' }}>{result.affectedArea}%</div>
+              <div className="text-2xl font-black" style={{ color: 'var(--teal)' }}>{result.affectedArea}%</div>
               <div className="text-[10px] mt-1" style={{ color: 'var(--text-muted)' }}>Baseline: {result.previousAffectedArea ?? 0}%</div>
             </div>
-            <div className="rounded-2xl p-4" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)' }}>
+            <div className="rounded-2xl p-4" style={{ background: 'var(--bg-subtle)', border: '1px solid var(--glass-border)' }}>
               <div className="text-[10px] font-bold uppercase tracking-wider mb-1" style={{ color: 'var(--text-muted)' }}>Delta Change</div>
               <div className="text-2xl font-black flex items-center gap-1">
                 {areaChange > 0 ? (
-                  <span style={{ color: '#ffb547' }} className="flex items-center">+{areaChange}% <ArrowUpRight size={16} /></span>
+                  <span style={{ color: 'var(--amber)' }} className="flex items-center">+{areaChange}% <ArrowUpRight size={16} /></span>
                 ) : areaChange < 0 ? (
-                  <span style={{ color: '#00e87d' }} className="flex items-center">{areaChange}% <ArrowDownRight size={16} /></span>
+                  <span style={{ color: 'var(--emerald)' }} className="flex items-center">{areaChange}% <ArrowDownRight size={16} /></span>
                 ) : (
                   <span style={{ color: 'var(--text-secondary)' }}>0.0%</span>
                 )}
@@ -304,7 +302,7 @@ export default function Result() {
           {/* Risk Gauge */}
           <div
             className="rounded-2xl p-4 flex items-center gap-4"
-            style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}
+            style={{ background: 'var(--bg-subtle)', border: '1px solid var(--glass-border)' }}
           >
             <RiskGauge value={riskPct} color={riskColor} />
             <div>
@@ -342,29 +340,28 @@ export default function Result() {
                   key={item.disease || idx}
                   className="rounded-2xl p-4 space-y-2"
                   style={{
-                    background: isPrimary ? 'rgba(0,229,204,0.06)' : 'rgba(255,255,255,0.03)',
-                    border: `1px solid ${isPrimary ? 'rgba(0,229,204,0.2)' : 'rgba(255,255,255,0.06)'}`,
+                    background: isPrimary ? 'var(--teal-dim)' : 'var(--bg-subtle)',
+                    border: `1px solid ${isPrimary ? 'var(--glass-border-strong)' : 'var(--glass-border)'}`,
                   }}
                 >
                   <div className="flex items-center justify-between text-sm">
-                    <span className="font-bold truncate pr-2" style={{ color: isPrimary ? '#00e5cc' : 'var(--text-primary)' }}>
+                    <span className="font-bold truncate pr-2" style={{ color: isPrimary ? 'var(--teal)' : 'var(--text-primary)' }}>
                       {item.disease}
                     </span>
-                    <span className="font-extrabold shrink-0" style={{ color: isPrimary ? '#00e5cc' : 'var(--text-muted)' }}>
+                    <span className="font-extrabold shrink-0" style={{ color: isPrimary ? 'var(--teal)' : 'var(--text-muted)' }}>
                       {prob}%
                     </span>
                   </div>
-                  <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.07)' }}>
+                  <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--bg-subtle-hover)' }}>
                     <div
                       className="h-full rounded-full transition-all duration-700"
                       style={{
                         width: `${prob}%`,
-                        background: isPrimary ? 'linear-gradient(90deg, #00e5cc, #7c5cff)' : 'rgba(255,255,255,0.15)',
-                        boxShadow: isPrimary ? '0 0 8px rgba(0,229,204,0.4)' : 'none',
+                        background: isPrimary ? 'linear-gradient(90deg, var(--teal), var(--violet))' : 'var(--text-muted)',
                       }}
                     />
                   </div>
-                  <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>{item.description}</div>
+                  <div className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>{item.description}</div>
                 </div>
               )
             })}
@@ -377,25 +374,25 @@ export default function Result() {
             <h3 className="text-base font-bold" style={{ color: 'var(--text-primary)' }}>
               ABCDE Assessment
             </h3>
-            <Link to={`/app/lesion/${id}`} className="text-xs font-bold" style={{ color: '#00e5cc' }}>
+            <Link to={`/app/lesion/${id}`} className="text-xs font-bold" style={{ color: 'var(--teal)' }}>
               Interactive Canvas →
             </Link>
           </div>
 
           <div className="space-y-3">
-            <MetricBar label="Asymmetry (A)" value={abcde.asymmetry} color="#ff5e7e" />
-            <MetricBar label="Border Irregularity (B)" value={abcde.border} color="#ffb547" />
-            <MetricBar label="Color Variegation (C)" value={abcde.color} color="#7c5cff" />
-            <MetricBar label="Diameter (D)" value={abcde.diameter} color="#38b2f8" max={20} />
-            <MetricBar label="Evolution (E)" value={abcde.evolution} color="#00e5cc" />
+            <MetricBar label="Asymmetry (A)" value={abcde.asymmetry} color="var(--rose)" />
+            <MetricBar label="Border Irregularity (B)" value={abcde.border} color="var(--amber)" />
+            <MetricBar label="Color Variegation (C)" value={abcde.color} color="var(--violet)" />
+            <MetricBar label="Diameter (D)" value={abcde.diameter} color="var(--sky)" max={20} />
+            <MetricBar label="Evolution (E)" value={abcde.evolution} color="var(--teal)" />
           </div>
 
           <div
             className="rounded-2xl p-4 text-xs leading-relaxed"
-            style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}
+            style={{ background: 'var(--bg-subtle)', border: '1px solid var(--glass-border)' }}
           >
             <span className="font-bold" style={{ color: 'var(--text-primary)' }}>Summary: </span>
-            <span style={{ color: 'var(--text-muted)' }}>{abcde.summary}</span>
+            <span style={{ color: 'var(--text-secondary)' }}>{abcde.summary}</span>
           </div>
         </div>
       </div>
@@ -403,7 +400,7 @@ export default function Result() {
       {/* AI Recommendations */}
       <div className="premium-card rounded-3xl p-6 space-y-4">
         <h3 className="text-base font-bold flex items-center gap-2" style={{ color: 'var(--text-primary)' }}>
-          <ShieldAlert size={18} style={{ color: '#00e5cc' }} />
+          <ShieldAlert size={18} style={{ color: 'var(--teal)' }} />
           AI Clinical Recommendations
         </h3>
         <div className="grid md:grid-cols-2 gap-3">
@@ -411,10 +408,10 @@ export default function Result() {
             <div
               key={idx}
               className="flex items-start gap-3 rounded-2xl p-4 text-xs"
-              style={{ background: 'rgba(0,229,204,0.05)', border: '1px solid rgba(0,229,204,0.12)' }}
+              style={{ background: 'var(--teal-dim)', border: '1px solid var(--glass-border-strong)' }}
             >
-              <CheckCircle2 size={15} style={{ color: '#00e5cc', flexShrink: 0, marginTop: 1 }} />
-              <div className="leading-relaxed font-medium" style={{ color: 'var(--text-secondary)' }}>
+              <CheckCircle2 size={15} style={{ color: 'var(--teal)', flexShrink: 0, marginTop: 1 }} />
+              <div className="leading-relaxed font-medium" style={{ color: 'var(--text-primary)' }}>
                 {rec}
               </div>
             </div>

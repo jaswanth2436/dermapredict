@@ -43,13 +43,13 @@ function getAIResponse(input: string): string {
 
 function TypingDots() {
   return (
-    <div className="flex items-center gap-1 px-4 py-3">
+    <div className="flex items-center gap-1.5 px-4 py-3">
       {[0, 1, 2].map((i) => (
         <div
           key={i}
           className="h-2 w-2 rounded-full"
           style={{
-            background: '#00e5cc',
+            background: 'var(--teal)',
             animation: `pulse 1.4s ease-in-out ${i * 0.2}s infinite`,
           }}
         />
@@ -90,7 +90,7 @@ export default function AiChat() {
     setTyping(true)
 
     // Simulate AI thinking delay
-    await new Promise((r) => setTimeout(r, 1200 + Math.random() * 600))
+    await new Promise((r) => setTimeout(r, 900 + Math.random() * 500))
 
     const response = getAIResponse(text)
     const aiMsg: Message = {
@@ -116,9 +116,9 @@ export default function AiChat() {
   return (
     <div className="max-w-2xl mx-auto flex flex-col h-[calc(100vh-120px)] md:h-[calc(100vh-100px)]">
       {/* Header */}
-      <div className="shrink-0 flex items-center justify-between mb-4">
+      <div className="shrink-0 flex items-center justify-between mb-3">
         <div>
-          <div className="text-[10px] font-bold uppercase tracking-[0.28em] mb-1" style={{ color: '#7c5cff' }}>
+          <div className="text-[10px] font-bold uppercase tracking-[0.28em] mb-1" style={{ color: 'var(--violet)' }}>
             AI Advisor
           </div>
           <h2 className="text-2xl font-black" style={{ color: 'var(--text-primary)' }}>
@@ -128,15 +128,16 @@ export default function AiChat() {
         <div className="flex items-center gap-2">
           <div
             className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold"
-            style={{ background: 'rgba(0,229,204,0.1)', border: '1px solid rgba(0,229,204,0.2)', color: '#00e5cc' }}
+            style={{ background: 'var(--teal-dim)', border: '1px solid var(--glass-border-strong)', color: 'var(--teal)' }}
           >
-            <span className="h-2 w-2 rounded-full animate-pulse" style={{ background: '#00e5cc' }} />
+            <span className="h-2 w-2 rounded-full animate-pulse" style={{ background: 'var(--teal)' }} />
             Online
           </div>
           <button
             onClick={clearChat}
             className="p-2 rounded-xl transition-all"
-            style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', color: 'var(--text-muted)' }}
+            style={{ background: 'var(--bg-subtle)', border: '1px solid var(--glass-border)', color: 'var(--text-muted)' }}
+            title="Clear Chat"
           >
             <RefreshCw size={15} />
           </button>
@@ -144,17 +145,17 @@ export default function AiChat() {
       </div>
 
       {/* Quick Topics */}
-      <div className="shrink-0 mb-4">
-        <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin">
+      <div className="shrink-0 mb-3">
+        <div className="flex gap-2 overflow-x-auto pb-2" style={{ scrollbarWidth: 'none' }}>
           {QUICK_TOPICS.map((topic) => (
             <button
               key={topic}
               onClick={() => sendMessage(topic.replace(/^[^\w]*/, ''))}
               className="shrink-0 rounded-xl px-3 py-1.5 text-[11px] font-semibold transition-all whitespace-nowrap"
               style={{
-                background: 'rgba(124,92,255,0.1)',
-                border: '1px solid rgba(124,92,255,0.2)',
-                color: '#a78bff',
+                background: 'var(--violet-dim)',
+                border: '1px solid var(--glass-border)',
+                color: 'var(--violet)',
               }}
             >
               {topic}
@@ -177,34 +178,34 @@ export default function AiChat() {
             <div
               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-2xl"
               style={msg.role === 'ai'
-                ? { background: 'linear-gradient(135deg, rgba(0,229,204,0.2), rgba(124,92,255,0.2))', color: '#00e5cc' }
-                : { background: 'linear-gradient(135deg, #7c5cff, #00e5cc)', color: '#fff' }
+                ? { background: 'var(--teal-dim)', color: 'var(--teal)', border: '1px solid var(--glass-border-strong)' }
+                : { background: 'linear-gradient(135deg, var(--violet), var(--teal))', color: '#fff' }
               }
             >
               {msg.role === 'ai' ? <Bot size={16} /> : <User size={14} />}
             </div>
 
             {/* Bubble */}
-            <div className={`max-w-[80%] space-y-1 ${msg.role === 'user' ? 'items-end' : 'items-start'} flex flex-col`}>
+            <div className={`max-w-[82%] space-y-1 ${msg.role === 'user' ? 'items-end' : 'items-start'} flex flex-col`}>
               <div
-                className="rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap"
+                className="rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap shadow-sm"
                 style={msg.role === 'ai'
                   ? {
-                    background: 'rgba(15,28,55,0.8)',
-                    border: '1px solid rgba(0,229,204,0.12)',
-                    color: 'var(--text-secondary)',
+                    background: 'var(--bg-card)',
+                    border: '1px solid var(--glass-border)',
+                    color: 'var(--text-primary)',
                     borderBottomLeftRadius: '6px',
                   }
                   : {
-                    background: 'linear-gradient(135deg, rgba(124,92,255,0.25), rgba(0,229,204,0.15))',
-                    border: '1px solid rgba(124,92,255,0.3)',
+                    background: 'linear-gradient(135deg, var(--violet-dim), var(--teal-dim))',
+                    border: '1px solid var(--glass-border-strong)',
                     color: 'var(--text-primary)',
                     borderBottomRightRadius: '6px',
                   }
                 }
               >
                 {msg.role === 'ai' && (
-                  <Sparkles size={12} className="inline mr-1.5 mb-0.5" style={{ color: '#00e5cc' }} />
+                  <Sparkles size={13} className="inline mr-1.5 mb-0.5" style={{ color: 'var(--teal)' }} />
                 )}
                 {msg.content}
               </div>
@@ -220,13 +221,13 @@ export default function AiChat() {
           <div className="flex items-end gap-3">
             <div
               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-2xl"
-              style={{ background: 'linear-gradient(135deg, rgba(0,229,204,0.2), rgba(124,92,255,0.2))', color: '#00e5cc' }}
+              style={{ background: 'var(--teal-dim)', color: 'var(--teal)', border: '1px solid var(--glass-border-strong)' }}
             >
               <Bot size={16} />
             </div>
             <div
-              className="rounded-2xl"
-              style={{ background: 'rgba(15,28,55,0.8)', border: '1px solid rgba(0,229,204,0.12)', borderBottomLeftRadius: '6px' }}
+              className="rounded-2xl shadow-sm"
+              style={{ background: 'var(--bg-card)', border: '1px solid var(--glass-border)', borderBottomLeftRadius: '6px' }}
             >
               <TypingDots />
             </div>
@@ -238,11 +239,10 @@ export default function AiChat() {
 
       {/* Input */}
       <div
-        className="shrink-0 mt-4 rounded-2xl p-2 flex items-end gap-2"
+        className="shrink-0 mt-3 rounded-2xl p-2 flex items-end gap-2 shadow-sm"
         style={{
-          background: 'rgba(15,28,55,0.8)',
-          border: '1px solid rgba(255,255,255,0.08)',
-          backdropFilter: 'blur(12px)',
+          background: 'var(--bg-card)',
+          border: '1px solid var(--glass-border)',
         }}
       >
         <textarea
@@ -264,8 +264,8 @@ export default function AiChat() {
           disabled={!input.trim() || typing}
           className="shrink-0 h-10 w-10 flex items-center justify-center rounded-xl transition-all"
           style={input.trim() && !typing
-            ? { background: 'linear-gradient(135deg, #00e5cc, #7c5cff)', color: '#fff', boxShadow: '0 0 16px rgba(0,229,204,0.3)' }
-            : { background: 'rgba(255,255,255,0.05)', color: 'var(--text-muted)' }
+            ? { background: 'linear-gradient(135deg, var(--teal), var(--violet))', color: '#fff', boxShadow: '0 0 16px var(--teal-dim)' }
+            : { background: 'var(--bg-subtle-hover)', color: 'var(--text-muted)' }
           }
         >
           <Send size={16} />

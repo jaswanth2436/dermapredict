@@ -13,12 +13,12 @@ const items = [
 export default function BottomNav() {
   return (
     <nav
-      className="fixed bottom-3 left-3 right-3 z-20 md:hidden rounded-[22px] p-1.5"
+      className="fixed bottom-3 left-3 right-3 z-20 md:hidden rounded-[22px] p-1.5 transition-colors duration-200"
       style={{
-        background: 'rgba(6,12,26,0.92)',
-        border: '1px solid rgba(255,255,255,0.08)',
+        background: 'var(--glass-bg)',
+        border: '1px solid var(--glass-border)',
         backdropFilter: 'blur(20px)',
-        boxShadow: '0 20px 50px rgba(0,0,0,0.6), 0 0 0 1px rgba(0,229,204,0.06)',
+        boxShadow: 'var(--glass-shadow)',
       }}
     >
       <div className="grid grid-cols-5 gap-0.5">
@@ -30,8 +30,8 @@ export default function BottomNav() {
             className={({ isActive }) =>
               `flex flex-col items-center gap-1 rounded-xl py-2 text-[10px] font-semibold transition-all ${
                 isActive
-                  ? 'text-[#00e5cc]'
-                  : 'text-[#5a6b88] hover:text-[#9aaac8]'
+                  ? 'text-[var(--teal)] font-bold'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`
             }
           >
@@ -40,8 +40,8 @@ export default function BottomNav() {
                 <div
                   className="flex h-7 w-7 items-center justify-center rounded-xl transition-all"
                   style={isActive ? {
-                    background: 'rgba(0,229,204,0.15)',
-                    boxShadow: '0 0 12px rgba(0,229,204,0.2)',
+                    background: 'var(--teal-dim)',
+                    color: 'var(--teal)',
                   } : {}}
                 >
                   <it.icon size={17} />

@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { BookOpen, ChevronDown, ChevronUp, AlertTriangle, CheckCircle2, Info, Thermometer, Sun } from 'lucide-react'
+import { BookOpen, ChevronDown, ChevronUp, AlertTriangle, CheckCircle2, Info } from 'lucide-react'
 
 type Condition = {
   id: string
@@ -23,7 +23,7 @@ const CONDITIONS: Condition[] = [
     name: 'Psoriasis',
     emoji: '🔴',
     tagline: 'Chronic autoimmune skin disorder with scaly plaques',
-    color: '#ff5e7e',
+    color: 'var(--rose)',
     prevalence: '2–3% of the global population',
     severity: 'Moderate',
     description: 'Psoriasis is a chronic autoimmune condition that speeds up the skin cell life cycle, causing cells to build up rapidly on the surface, forming scales and red patches that can be itchy and sometimes painful.',
@@ -38,7 +38,7 @@ const CONDITIONS: Condition[] = [
     name: 'Vitiligo',
     emoji: '⬜',
     tagline: 'Loss of skin pigmentation due to melanocyte destruction',
-    color: '#e8f0fe',
+    color: 'var(--teal)',
     prevalence: '0.5–2% of the population',
     severity: 'Low',
     description: 'Vitiligo is a condition where the skin loses its pigment cells (melanocytes), resulting in discolored patches of skin. It can affect any area of the body and is more noticeable in people with darker skin.',
@@ -53,7 +53,7 @@ const CONDITIONS: Condition[] = [
     name: 'Atopic Dermatitis (Eczema)',
     emoji: '🌿',
     tagline: 'Inflammatory skin condition causing itchy, inflamed patches',
-    color: '#00e87d',
+    color: 'var(--emerald)',
     prevalence: '15–20% of children, 1–3% of adults',
     severity: 'Variable',
     description: 'Atopic dermatitis is a chronic inflammatory skin disease characterized by dry, itchy skin that can lead to rash, scaling, and infections. It often begins in childhood and is associated with asthma and hay fever.',
@@ -68,7 +68,7 @@ const CONDITIONS: Condition[] = [
     name: 'Melanoma',
     emoji: '⚠️',
     tagline: 'Most dangerous form of skin cancer — early detection is critical',
-    color: '#ff5e7e',
+    color: 'var(--rose)',
     prevalence: '1 in 40 lifetime risk (fair-skinned individuals)',
     severity: 'High',
     description: 'Melanoma is the most serious type of skin cancer, developing in the melanocytes. If recognized and treated early, it is nearly always curable, but it can spread to other parts of the body if left untreated.',
@@ -83,7 +83,7 @@ const CONDITIONS: Condition[] = [
     name: 'Acne Vulgaris',
     emoji: '🫧',
     tagline: 'Most common skin condition affecting hair follicles',
-    color: '#ffb547',
+    color: 'var(--amber)',
     prevalence: 'Affects 85% of people aged 12–24',
     severity: 'Variable',
     description: 'Acne occurs when hair follicles plug with oil and dead skin cells, causing whiteheads, blackheads, or pimples. It appears mostly on the face, forehead, chest, upper back, and shoulders.',
@@ -98,7 +98,7 @@ const CONDITIONS: Condition[] = [
     name: 'Dermatomyositis',
     emoji: '🟣',
     tagline: 'Rare inflammatory disease affecting muscles and skin',
-    color: '#7c5cff',
+    color: 'var(--violet)',
     prevalence: '~10 per million people',
     severity: 'High',
     description: 'Dermatomyositis is a rare inflammatory disease characterized by muscle weakness and a distinctive skin rash. It can affect adults and children and may be associated with underlying malignancy in adults.',
@@ -111,23 +111,23 @@ const CONDITIONS: Condition[] = [
 ]
 
 const SEVERITY_COLORS: Record<string, string> = {
-  Low: '#00e87d',
-  Moderate: '#ffb547',
-  High: '#ff5e7e',
-  Variable: '#7c5cff',
+  Low: 'var(--emerald)',
+  Moderate: 'var(--amber)',
+  High: 'var(--rose)',
+  Variable: 'var(--violet)',
 }
 
 function RiskBar({ value }: { value: number }) {
-  const color = value >= 70 ? '#ff5e7e' : value >= 40 ? '#ffb547' : '#00e5cc'
+  const color = value >= 70 ? 'var(--rose)' : value >= 40 ? 'var(--amber)' : 'var(--teal)'
   return (
     <div className="space-y-1">
       <div className="flex justify-between text-[10px]">
         <span style={{ color: 'var(--text-muted)' }}>Malignancy Risk</span>
-        <span style={{ color }}>{value}%</span>
+        <span style={{ color, fontWeight: 700 }}>{value}%</span>
       </div>
-      <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.07)' }}>
+      <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--bg-subtle-hover)' }}>
         <div className="h-full rounded-full transition-all duration-700"
-          style={{ width: `${value}%`, background: color, boxShadow: `0 0 8px ${color}60` }} />
+          style={{ width: `${value}%`, background: color }} />
       </div>
     </div>
   )
@@ -145,7 +145,7 @@ export default function Learn() {
     <div className="max-w-3xl space-y-6 pb-24 md:pb-0 animate-fade-in-up">
       {/* Header */}
       <div>
-        <div className="text-[10px] font-bold uppercase tracking-[0.28em] mb-1" style={{ color: '#ffb547' }}>
+        <div className="text-[10px] font-bold uppercase tracking-[0.28em] mb-1" style={{ color: 'var(--amber)' }}>
           Education Hub
         </div>
         <h2 className="text-3xl font-black" style={{ color: 'var(--text-primary)' }}>
@@ -173,17 +173,17 @@ export default function Learn() {
             <div
               key={cond.id}
               className="premium-card rounded-2xl overflow-hidden transition-all duration-300"
-              style={{ borderColor: isOpen ? `${cond.color}30` : undefined }}
+              style={{ borderColor: isOpen ? cond.color : undefined }}
             >
               {/* Condition Header */}
               <button
                 onClick={() => setExpanded(isOpen ? null : cond.id)}
                 className="w-full flex items-center gap-4 p-4 text-left transition-all"
-                style={{ background: isOpen ? `${cond.color}08` : 'transparent' }}
+                style={{ background: isOpen ? 'var(--bg-subtle)' : 'transparent' }}
               >
                 <div
-                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-2xl"
-                  style={{ background: `${cond.color}15`, border: `1px solid ${cond.color}25` }}
+                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-2xl shadow-sm"
+                  style={{ background: 'var(--bg-subtle-hover)', border: `1px solid var(--glass-border)` }}
                 >
                   {cond.emoji}
                 </div>
@@ -195,8 +195,8 @@ export default function Learn() {
                     <span
                       className="text-[10px] font-bold rounded-full px-2 py-0.5"
                       style={{
-                        background: `${SEVERITY_COLORS[cond.severity]}15`,
-                        border: `1px solid ${SEVERITY_COLORS[cond.severity]}30`,
+                        background: 'var(--bg-subtle-hover)',
+                        border: `1px solid ${SEVERITY_COLORS[cond.severity]}`,
                         color: SEVERITY_COLORS[cond.severity],
                       }}
                     >
@@ -214,13 +214,13 @@ export default function Learn() {
 
               {/* Expanded Content */}
               {isOpen && (
-                <div className="px-4 pb-5 space-y-4 border-t" style={{ borderColor: 'rgba(255,255,255,0.05)' }}>
+                <div className="px-4 pb-5 space-y-4 border-t" style={{ borderColor: 'var(--glass-border)' }}>
                   <div className="pt-4 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
                     {cond.description}
                   </div>
 
                   <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                    Prevalence: <span style={{ color: 'var(--text-secondary)' }}>{cond.prevalence}</span>
+                    Prevalence: <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{cond.prevalence}</span>
                   </div>
 
                   <RiskBar value={cond.abcdeRisk} />
@@ -233,7 +233,7 @@ export default function Learn() {
                       </div>
                       <div className="space-y-1.5">
                         {cond.signs.map((s, i) => (
-                          <div key={i} className="flex items-start gap-2 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                          <div key={i} className="flex items-start gap-2 text-[11px]" style={{ color: 'var(--text-secondary)' }}>
                             <div className="mt-1 h-1.5 w-1.5 rounded-full shrink-0" style={{ background: cond.color }} />
                             {s}
                           </div>
@@ -243,13 +243,13 @@ export default function Learn() {
 
                     {/* Triggers */}
                     <div>
-                      <div className="text-[11px] font-extrabold uppercase tracking-wider mb-2" style={{ color: '#ffb547' }}>
+                      <div className="text-[11px] font-extrabold uppercase tracking-wider mb-2" style={{ color: 'var(--amber)' }}>
                         Known Triggers
                       </div>
                       <div className="space-y-1.5">
                         {cond.triggers.map((t, i) => (
-                          <div key={i} className="flex items-start gap-2 text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                            <AlertTriangle size={10} className="shrink-0 mt-1" style={{ color: '#ffb547' }} />
+                          <div key={i} className="flex items-start gap-2 text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+                            <AlertTriangle size={11} className="shrink-0 mt-0.5" style={{ color: 'var(--amber)' }} />
                             {t}
                           </div>
                         ))}
@@ -259,13 +259,13 @@ export default function Learn() {
 
                   {/* Treatments */}
                   <div>
-                    <div className="text-[11px] font-extrabold uppercase tracking-wider mb-2" style={{ color: '#00e87d' }}>
+                    <div className="text-[11px] font-extrabold uppercase tracking-wider mb-2" style={{ color: 'var(--emerald)' }}>
                       Treatment Options
                     </div>
                     <div className="grid sm:grid-cols-2 gap-1.5">
                       {cond.treatments.map((t, i) => (
-                        <div key={i} className="flex items-start gap-2 text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                          <CheckCircle2 size={12} className="shrink-0 mt-0.5" style={{ color: '#00e87d' }} />
+                        <div key={i} className="flex items-start gap-2 text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+                          <CheckCircle2 size={12} className="shrink-0 mt-0.5" style={{ color: 'var(--emerald)' }} />
                           {t}
                         </div>
                       ))}
@@ -275,11 +275,11 @@ export default function Learn() {
                   {/* When to see doctor */}
                   <div
                     className="rounded-xl p-3 flex items-start gap-3"
-                    style={{ background: 'rgba(255,94,126,0.06)', border: '1px solid rgba(255,94,126,0.15)' }}
+                    style={{ background: 'rgba(255,94,126,0.08)', border: '1px solid rgba(255,94,126,0.2)' }}
                   >
-                    <Info size={14} className="shrink-0 mt-0.5" style={{ color: '#ff5e7e' }} />
-                    <div className="text-[11px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-                      <span className="font-bold" style={{ color: '#ff5e7e' }}>When to see a doctor: </span>
+                    <Info size={14} className="shrink-0 mt-0.5" style={{ color: 'var(--rose)' }} />
+                    <div className="text-[11px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                      <span className="font-bold" style={{ color: 'var(--rose)' }}>When to see a doctor: </span>
                       {cond.whenToSeeDoctor}
                     </div>
                   </div>
@@ -293,7 +293,7 @@ export default function Learn() {
       {/* Disclaimer */}
       <div
         className="rounded-2xl p-4 text-xs leading-relaxed text-center"
-        style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.06)' }}
+        style={{ background: 'var(--bg-subtle)', border: '1px solid var(--glass-border)' }}
       >
         <BookOpen size={14} className="inline mr-1.5 mb-0.5" style={{ color: 'var(--text-muted)' }} />
         <span style={{ color: 'var(--text-muted)' }}>

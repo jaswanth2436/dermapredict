@@ -1,21 +1,21 @@
-import React, { useEffect, useState, useRef, useCallback } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { readScanDraft, writeScanDraft } from '../utils/appStorage'
-import { Upload, Camera, CheckCircle2, Sparkles, AlertTriangle, Info, Zap } from 'lucide-react'
+import { Upload, Camera, CheckCircle2, Sparkles, AlertTriangle, Zap } from 'lucide-react'
 
 // Body regions for SVG body map
 const BODY_REGIONS = [
-  { id: 'Face', label: 'Face', viewbox: 'front' },
-  { id: 'Scalp', label: 'Scalp', viewbox: 'front' },
-  { id: 'Neck', label: 'Neck', viewbox: 'front' },
-  { id: 'Chest', label: 'Chest', viewbox: 'front' },
-  { id: 'Arm', label: 'Arm', viewbox: 'front' },
-  { id: 'Hand', label: 'Hand', viewbox: 'front' },
-  { id: 'Abdomen', label: 'Abdomen', viewbox: 'front' },
-  { id: 'Leg', label: 'Leg', viewbox: 'front' },
-  { id: 'Foot', label: 'Foot', viewbox: 'front' },
-  { id: 'Back', label: 'Back', viewbox: 'back' },
-  { id: 'Other', label: 'Other', viewbox: 'both' },
+  { id: 'Face', label: 'Face' },
+  { id: 'Scalp', label: 'Scalp' },
+  { id: 'Neck', label: 'Neck' },
+  { id: 'Chest', label: 'Chest' },
+  { id: 'Arm', label: 'Arm' },
+  { id: 'Hand', label: 'Hand' },
+  { id: 'Abdomen', label: 'Abdomen' },
+  { id: 'Leg', label: 'Leg' },
+  { id: 'Foot', label: 'Foot' },
+  { id: 'Back', label: 'Back' },
+  { id: 'Other', label: 'Other' },
 ]
 
 type ImageQuality = {
@@ -78,12 +78,12 @@ function QualityBar({ label, value, color }: { label: string; value: number; col
     <div className="space-y-1">
       <div className="flex justify-between text-[11px]">
         <span style={{ color: 'var(--text-muted)' }}>{label}</span>
-        <span style={{ color }}>{value}%</span>
+        <span style={{ color, fontWeight: 700 }}>{value}%</span>
       </div>
-      <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
+      <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--bg-subtle-hover)' }}>
         <div
           className="h-full rounded-full transition-all duration-700"
-          style={{ width: `${value}%`, background: color, boxShadow: `0 0 8px ${color}60` }}
+          style={{ width: `${value}%`, background: color }}
         />
       </div>
     </div>
@@ -158,14 +158,14 @@ export default function NewScan() {
   }
 
   const qualityColor = quality
-    ? quality.score >= 75 ? '#00e87d' : quality.score >= 55 ? '#00e5cc' : quality.score >= 35 ? '#ffb547' : '#ff5e7e'
-    : '#5a6b88'
+    ? quality.score >= 75 ? 'var(--emerald)' : quality.score >= 55 ? 'var(--teal)' : quality.score >= 35 ? 'var(--amber)' : 'var(--rose)'
+    : 'var(--text-muted)'
 
   return (
-    <div className="max-w-3xl mx-auto space-y-5 pb-24 md:pb-0">
+    <div className="max-w-3xl mx-auto space-y-5 pb-24 md:pb-0 animate-fade-in-up">
       {/* Header */}
-      <div className="animate-fade-in-up">
-        <div className="text-[10px] font-bold uppercase tracking-[0.28em] mb-1" style={{ color: '#00e5cc' }}>
+      <div>
+        <div className="text-[10px] font-bold uppercase tracking-[0.28em] mb-1" style={{ color: 'var(--teal)' }}>
           AI Lesion Capture
         </div>
         <h1 className="text-3xl font-black tracking-tight" style={{ color: 'var(--text-primary)' }}>
@@ -180,7 +180,7 @@ export default function NewScan() {
         {/* Upload Zone */}
         <div className="premium-card rounded-3xl p-5">
           <label className="text-sm font-bold flex items-center gap-2 mb-4" style={{ color: 'var(--text-primary)' }}>
-            <Upload size={16} style={{ color: '#00e5cc' }} /> Lesion Photo Upload
+            <Upload size={16} style={{ color: 'var(--teal)' }} /> Lesion Photo Upload
           </label>
 
           <div
@@ -189,8 +189,8 @@ export default function NewScan() {
             onDragLeave={() => setDragOver(false)}
             className="relative rounded-2xl text-center flex flex-col items-center justify-center cursor-pointer min-h-[200px] transition-all duration-200"
             style={{
-              border: `2px dashed ${dragOver ? '#00e5cc' : previewUrl ? 'rgba(0,229,204,0.4)' : 'rgba(255,255,255,0.1)'}`,
-              background: dragOver ? 'rgba(0,229,204,0.06)' : 'rgba(255,255,255,0.02)',
+              border: `2px dashed ${dragOver ? 'var(--teal)' : previewUrl ? 'var(--glass-border-strong)' : 'var(--input-border)'}`,
+              background: dragOver ? 'var(--teal-dim)' : 'var(--bg-subtle)',
             }}
           >
             <input
@@ -207,11 +207,11 @@ export default function NewScan() {
                   src={previewUrl}
                   alt="Scan preview"
                   className="h-44 w-auto rounded-2xl object-contain shadow-lg"
-                  style={{ border: '1px solid rgba(0,229,204,0.2)' }}
+                  style={{ border: '1px solid var(--glass-border-strong)' }}
                 />
                 <span
                   className="text-[11px] font-bold rounded-full px-3 py-1"
-                  style={{ background: 'rgba(0,229,204,0.12)', color: '#00e5cc', border: '1px solid rgba(0,229,204,0.25)' }}
+                  style={{ background: 'var(--teal-dim)', color: 'var(--teal)', border: '1px solid var(--glass-border-strong)' }}
                 >
                   ✓ {file?.name}
                 </span>
@@ -220,7 +220,7 @@ export default function NewScan() {
               <div className="space-y-3 flex flex-col items-center p-8">
                 <div
                   className="flex h-14 w-14 items-center justify-center rounded-2xl"
-                  style={{ background: 'rgba(0,229,204,0.1)', color: '#00e5cc' }}
+                  style={{ background: 'var(--teal-dim)', color: 'var(--teal)' }}
                 >
                   <Camera size={28} />
                 </div>
@@ -238,10 +238,10 @@ export default function NewScan() {
 
           {/* Image Quality Panel */}
           {(analyzingQuality || quality) && (
-            <div className="mt-4 rounded-2xl p-4" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}>
+            <div className="mt-4 rounded-2xl p-4" style={{ background: 'var(--bg-subtle)', border: '1px solid var(--glass-border)' }}>
               {analyzingQuality ? (
                 <div className="text-xs font-semibold flex items-center gap-2" style={{ color: 'var(--text-muted)' }}>
-                  <Sparkles size={14} className="animate-spin" style={{ color: '#00e5cc' }} />
+                  <Sparkles size={14} className="animate-spin" style={{ color: 'var(--teal)' }} />
                   Analyzing image quality...
                 </div>
               ) : quality && (
@@ -253,8 +253,8 @@ export default function NewScan() {
                     <span
                       className="text-[11px] font-extrabold rounded-full px-3 py-1"
                       style={{
-                        background: `${qualityColor}18`,
-                        border: `1px solid ${qualityColor}35`,
+                        background: 'var(--bg-subtle-hover)',
+                        border: `1px solid ${qualityColor}`,
                         color: qualityColor,
                       }}
                     >
@@ -262,14 +262,14 @@ export default function NewScan() {
                     </span>
                   </div>
                   <div className="space-y-2">
-                    <QualityBar label="Sharpness / Focus" value={quality.blur} color="#00e5cc" />
-                    <QualityBar label="Brightness" value={quality.brightness} color="#ffb547" />
-                    <QualityBar label="Centering" value={quality.centering} color="#a78bff" />
+                    <QualityBar label="Sharpness / Focus" value={quality.blur} color="var(--teal)" />
+                    <QualityBar label="Brightness" value={quality.brightness} color="var(--amber)" />
+                    <QualityBar label="Centering" value={quality.centering} color="var(--violet)" />
                   </div>
                   {!quality.ok && (
                     <div
                       className="mt-3 flex items-center gap-2 rounded-xl px-3 py-2 text-[11px] font-semibold"
-                      style={{ background: 'rgba(255,94,126,0.1)', border: '1px solid rgba(255,94,126,0.2)', color: '#ff8fa8' }}
+                      style={{ background: 'rgba(255,94,126,0.1)', border: '1px solid rgba(255,94,126,0.25)', color: 'var(--rose)' }}
                     >
                       <AlertTriangle size={13} />
                       Low quality may reduce AI accuracy. Try better lighting or focus.
@@ -296,14 +296,14 @@ export default function NewScan() {
                   onClick={() => setLocation(region.id)}
                   className="rounded-xl px-4 py-2 text-xs font-bold transition-all"
                   style={isSelected ? {
-                    background: 'linear-gradient(135deg, rgba(0,229,204,0.25), rgba(124,92,255,0.2))',
-                    border: '1px solid rgba(0,229,204,0.45)',
-                    color: '#00e5cc',
-                    boxShadow: '0 0 16px rgba(0,229,204,0.2)',
+                    background: 'var(--teal-dim)',
+                    border: '1px solid var(--teal)',
+                    color: 'var(--teal)',
+                    boxShadow: '0 0 16px var(--teal-dim)',
                   } : {
-                    background: 'rgba(255,255,255,0.04)',
-                    border: '1px solid rgba(255,255,255,0.08)',
-                    color: 'var(--text-muted)',
+                    background: 'var(--bg-subtle)',
+                    border: '1px solid var(--glass-border)',
+                    color: 'var(--text-secondary)',
                   }}
                 >
                   {region.label}
@@ -323,7 +323,7 @@ export default function NewScan() {
           <div>
             <div className="flex justify-between text-xs font-semibold mb-2">
               <span style={{ color: 'var(--text-muted)' }}>Symptom Severity</span>
-              <span style={{ color: '#00e5cc' }}>
+              <span style={{ color: 'var(--teal)', fontWeight: 700 }}>
                 {severity === 1 ? '1 – Minimal' : severity === 2 ? '2 – Mild' : severity === 3 ? '3 – Moderate' : severity === 4 ? '4 – Significant' : '5 – Severe'}
               </span>
             </div>
@@ -336,9 +336,8 @@ export default function NewScan() {
                   className="flex-1 h-2.5 rounded-full transition-all"
                   style={{
                     background: n <= severity
-                      ? n <= 2 ? '#00e87d' : n === 3 ? '#ffb547' : '#ff5e7e'
-                      : 'rgba(255,255,255,0.06)',
-                    boxShadow: n <= severity ? `0 0 8px ${n <= 2 ? '#00e87d' : n === 3 ? '#ffb547' : '#ff5e7e'}50` : 'none',
+                      ? n <= 2 ? 'var(--emerald)' : n === 3 ? 'var(--amber)' : 'var(--rose)'
+                      : 'var(--bg-subtle-hover)',
                   }}
                 />
               ))}
@@ -377,13 +376,13 @@ export default function NewScan() {
         {/* Guidelines */}
         <div
           className="rounded-2xl p-4 text-xs space-y-2"
-          style={{ background: 'rgba(0,229,204,0.06)', border: '1px solid rgba(0,229,204,0.12)' }}
+          style={{ background: 'var(--teal-dim)', border: '1px solid var(--glass-border-strong)' }}
         >
-          <div className="font-bold flex items-center gap-2" style={{ color: '#00e5cc' }}>
+          <div className="font-bold flex items-center gap-2" style={{ color: 'var(--teal)' }}>
             <Sparkles size={14} />
             Photo Guidelines for Best AI Accuracy
           </div>
-          <div className="grid sm:grid-cols-2 gap-2 pt-1" style={{ color: 'var(--text-muted)' }}>
+          <div className="grid sm:grid-cols-2 gap-2 pt-1" style={{ color: 'var(--text-secondary)' }}>
             {[
               'Bright, shadow-free natural lighting',
               'Camera steady, lesion centered',
@@ -391,7 +390,7 @@ export default function NewScan() {
               'Perpendicular to skin surface',
             ].map((tip) => (
               <div key={tip} className="flex items-center gap-2">
-                <CheckCircle2 size={13} style={{ color: '#00e5cc', flexShrink: 0 }} />
+                <CheckCircle2 size={13} style={{ color: 'var(--teal)', flexShrink: 0 }} />
                 <span>{tip}</span>
               </div>
             ))}
@@ -401,10 +400,9 @@ export default function NewScan() {
         {/* Submit */}
         <button
           type="submit"
-          className="w-full rounded-2xl p-4 text-sm font-extrabold premium-button flex items-center justify-center gap-2.5 transition-all"
-          style={{ color: '#060c1a' }}
+          className="w-full rounded-2xl p-4 text-sm font-extrabold premium-button flex items-center justify-center gap-2.5 transition-all shadow-lg"
         >
-          <Zap size={18} fill="#060c1a" />
+          <Zap size={18} fill="currentColor" />
           Run AI Lesion Analysis Engine
         </button>
       </form>

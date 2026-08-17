@@ -3,23 +3,23 @@ import { Link } from 'react-router-dom'
 import { resolveApiBaseUrl } from '../config/api'
 import { readToken } from '../utils/appStorage'
 import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
-import { Search, Filter, Calendar, AlertTriangle, CheckCircle2, Activity, Layers, FileText } from 'lucide-react'
+import { Search, Calendar } from 'lucide-react'
 
 const API_BASE = resolveApiBaseUrl()
 
 const RISK_COLORS: Record<string, string> = {
-  Low: '#00e87d',
-  Moderate: '#00e5cc',
-  High: '#ffb547',
-  Urgent: '#ff5e7e',
+  Low: 'var(--emerald)',
+  Moderate: 'var(--teal)',
+  High: 'var(--amber)',
+  Urgent: 'var(--rose)',
 }
 
 function RiskBadge({ risk }: { risk: string }) {
-  const color = RISK_COLORS[risk] || '#9aaac8'
+  const color = RISK_COLORS[risk] || 'var(--text-muted)'
   return (
     <span
       className="rounded-full px-2.5 py-1 text-[10px] font-extrabold"
-      style={{ background: `${color}18`, border: `1px solid ${color}35`, color }}
+      style={{ background: 'var(--bg-subtle-hover)', border: `1px solid ${color}`, color }}
     >
       {risk}
     </span>
@@ -64,7 +64,7 @@ export default function History() {
     diseaseCount[key] = (diseaseCount[key] || 0) + 1
   })
   const pieData = Object.entries(diseaseCount).map(([name, value]) => ({ name, value }))
-  const PIE_COLORS = ['#00e5cc', '#7c5cff', '#ffb547', '#ff5e7e', '#38b2f8', '#00e87d']
+  const PIE_COLORS = ['#0d9488', '#6366f1', '#d97706', '#e11d48', '#0284c7', '#059669']
 
   const monthlyData: Record<string, number> = {}
   scans.forEach((s) => {
@@ -79,8 +79,8 @@ export default function History() {
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload?.length) {
       return (
-        <div className="rounded-xl px-3 py-2 text-xs" style={{ background: 'rgba(6,12,26,0.95)', border: '1px solid rgba(0,229,204,0.2)', color: '#e8f0fe' }}>
-          <div style={{ color: '#00e5cc' }}>{label}</div>
+        <div className="rounded-xl px-3 py-2 text-xs shadow-md" style={{ background: 'var(--bg-surface)', border: '1px solid var(--glass-border)', color: 'var(--text-primary)' }}>
+          <div style={{ color: 'var(--teal)', fontWeight: 700 }}>{label}</div>
           <div>{payload[0].value} scans</div>
         </div>
       )
@@ -93,14 +93,14 @@ export default function History() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <div className="text-[10px] font-bold uppercase tracking-[0.28em] mb-1" style={{ color: '#00e5cc' }}>
+          <div className="text-[10px] font-bold uppercase tracking-[0.28em] mb-1" style={{ color: 'var(--teal)' }}>
             Monitoring Log
           </div>
           <h2 className="text-3xl font-black" style={{ color: 'var(--text-primary)' }}>
             Scan History
           </h2>
         </div>
-        <div className="text-2xl font-black" style={{ color: '#7c5cff' }}>
+        <div className="text-2xl font-black" style={{ color: 'var(--violet)' }}>
           {scans.length}
         </div>
       </div>
@@ -122,9 +122,7 @@ export default function History() {
                         <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
                       ))}
                     </Pie>
-                    <Tooltip
-                      contentStyle={{ background: 'rgba(6,12,26,0.95)', border: '1px solid rgba(0,229,204,0.2)', borderRadius: '12px', fontSize: '11px', color: '#e8f0fe' }}
-                    />
+                    <Tooltip content={<CustomTooltip />} />
                   </PieChart>
                 </ResponsiveContainer>
               </div>
@@ -148,12 +146,12 @@ export default function History() {
             <div style={{ height: 110 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={barData} margin={{ top: 0, right: 0, left: -30, bottom: 0 }}>
-                  <XAxis dataKey="month" tick={{ fill: '#5a6b88', fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fill: '#5a6b88', fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <XAxis dataKey="month" tick={{ fill: 'var(--text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fill: 'var(--text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} />
                   <Tooltip content={<CustomTooltip />} />
-                  <Bar dataKey="count" fill="#00e5cc" radius={[6, 6, 0, 0]}>
+                  <Bar dataKey="count" fill="var(--teal)" radius={[6, 6, 0, 0]}>
                     {barData.map((_, i) => (
-                      <Cell key={i} fill={`rgba(0,229,204,${0.4 + i * 0.1})`} />
+                      <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
                     ))}
                   </Bar>
                 </BarChart>
@@ -182,12 +180,12 @@ export default function History() {
               onClick={() => setFilterRisk(r)}
               className="rounded-xl px-3.5 py-2 text-xs font-bold transition-all"
               style={filterRisk === r ? {
-                background: 'rgba(0,229,204,0.15)',
-                border: '1px solid rgba(0,229,204,0.35)',
-                color: '#00e5cc',
+                background: 'var(--teal-dim)',
+                border: '1px solid var(--teal)',
+                color: 'var(--teal)',
               } : {
-                background: 'rgba(255,255,255,0.04)',
-                border: '1px solid rgba(255,255,255,0.08)',
+                background: 'var(--bg-subtle)',
+                border: '1px solid var(--glass-border)',
                 color: 'var(--text-muted)',
               }}
             >
@@ -213,7 +211,7 @@ export default function History() {
             {scans.length === 0 ? 'Run your first AI scan to begin monitoring' : 'Try adjusting your search or filter'}
           </div>
           {scans.length === 0 && (
-            <Link to="/app/new-scan" className="mt-4 inline-block text-xs font-bold" style={{ color: '#00e5cc' }}>
+            <Link to="/app/new-scan" className="mt-4 inline-block text-xs font-bold" style={{ color: 'var(--teal)' }}>
               Start New Scan →
             </Link>
           )}
@@ -222,7 +220,7 @@ export default function History() {
 
       <div className="space-y-3">
         {filtered.map((scan, idx) => {
-          const riskColor = RISK_COLORS[scan.progression_risk] || '#9aaac8'
+          const riskColor = RISK_COLORS[scan.progression_risk] || 'var(--text-muted)'
           return (
             <div
               key={scan.id}
@@ -230,12 +228,11 @@ export default function History() {
               style={{ animationDelay: `${idx * 60}ms` }}
             >
               <div className="flex items-center gap-4">
-                {/* Avatar */}
                 <div
                   className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-lg font-black"
                   style={{
-                    background: `${riskColor}15`,
-                    border: `1px solid ${riskColor}30`,
+                    background: 'var(--bg-subtle)',
+                    border: `1px solid ${riskColor}`,
                     color: riskColor,
                   }}
                 >
@@ -264,21 +261,21 @@ export default function History() {
                   <Link
                     to={`/app/result/${scan.id}`}
                     className="rounded-xl px-3.5 py-1.5 text-[11px] font-bold transition-all"
-                    style={{ background: 'rgba(0,229,204,0.12)', border: '1px solid rgba(0,229,204,0.25)', color: '#00e5cc' }}
+                    style={{ background: 'var(--teal-dim)', border: '1px solid var(--glass-border-strong)', color: 'var(--teal)' }}
                   >
                     View Result
                   </Link>
                   <Link
                     to={`/app/lesion/${scan.id}`}
                     className="rounded-xl px-3.5 py-1.5 text-[11px] font-bold transition-all"
-                    style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', color: 'var(--text-muted)' }}
+                    style={{ background: 'var(--bg-subtle)', border: '1px solid var(--glass-border)', color: 'var(--text-secondary)' }}
                   >
                     Overlay
                   </Link>
                   <Link
                     to={`/app/report/${scan.id}`}
                     className="rounded-xl px-3.5 py-1.5 text-[11px] font-bold transition-all"
-                    style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', color: 'var(--text-muted)' }}
+                    style={{ background: 'var(--bg-subtle)', border: '1px solid var(--glass-border)', color: 'var(--text-secondary)' }}
                   >
                     Report
                   </Link>
