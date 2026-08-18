@@ -135,9 +135,10 @@ export default function AiChat() {
           </div>
           <button
             onClick={clearChat}
+            aria-label="Clear chat history"
+            title="Clear Chat"
             className="p-2 rounded-xl transition-all"
             style={{ background: 'var(--bg-subtle)', border: '1px solid var(--glass-border)', color: 'var(--text-muted)' }}
-            title="Clear Chat"
           >
             <RefreshCw size={15} />
           </button>
@@ -262,6 +263,7 @@ export default function AiChat() {
         <button
           onClick={() => sendMessage(input)}
           disabled={!input.trim() || typing}
+          aria-label="Send message"
           className="shrink-0 h-10 w-10 flex items-center justify-center rounded-xl transition-all"
           style={input.trim() && !typing
             ? { background: 'linear-gradient(135deg, var(--teal), var(--violet))', color: '#fff', boxShadow: '0 0 16px var(--teal-dim)' }

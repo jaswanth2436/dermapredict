@@ -85,13 +85,14 @@ export default function Header() {
         <button
           onClick={toggleTheme}
           id="theme-toggle-btn"
+          aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+          title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
           className="flex h-9 w-9 items-center justify-center rounded-xl transition-all"
           style={{
             background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)',
             border: `1px solid ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)'}`,
             color: 'var(--text-muted)',
           }}
-          title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
         >
           {isDark ? <Sun size={15} /> : <Moon size={15} />}
         </button>
