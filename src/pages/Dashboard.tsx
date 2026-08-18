@@ -3,7 +3,8 @@ import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, AreaChart,
 import { Link } from 'react-router-dom'
 import { resolveApiBaseUrl, isStaticDeployment } from '../config/api'
 import { readToken, readScanHistory } from '../utils/appStorage'
-import { Camera, Activity, ShieldCheck, ArrowRight, Layers, FileText, Sparkles, TrendingUp, MessageSquare, BookOpen, Zap, ChevronRight } from 'lucide-react'
+import { useAgeMode } from '../hooks/useAgeMode'
+import { Camera, Activity, ShieldCheck, ArrowRight, Layers, FileText, Sparkles, TrendingUp, MessageSquare, BookOpen, Zap, ChevronRight, Award, Heart, Sun, Droplets } from 'lucide-react'
 
 const API_BASE = resolveApiBaseUrl()
 
@@ -102,6 +103,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 }
 
 export default function Dashboard() {
+  const { ageMode, config: ageConfig } = useAgeMode()
   const [dashboard, setDashboard] = useState<DashboardData>({ latest: null, trend: [], totalScans: 0 })
   const [loading, setLoading] = useState(true)
 
@@ -291,8 +293,12 @@ export default function Dashboard() {
       <div
         className="relative overflow-hidden rounded-3xl p-6 md:p-8"
         style={{
-          background: 'linear-gradient(135deg, var(--teal-dim) 0%, var(--violet-dim) 60%, var(--bg-card) 100%)',
-          border: '1px solid var(--glass-border-strong)',
+          background: ageMode === 'kids'
+            ? 'linear-gradient(135deg, rgba(255,112,166,0.2) 0%, rgba(124,92,255,0.15) 60%, var(--bg-card) 100%)'
+            : ageMode === 'seniors'
+            ? 'linear-gradient(135deg, rgba(0,232,125,0.18) 0%, rgba(0,229,204,0.12) 60%, var(--bg-card) 100%)'
+            : 'linear-gradient(135deg, var(--teal-dim) 0%, var(--violet-dim) 60%, var(--bg-card) 100%)',
+          border: `1px solid ${ageConfig.accentColor}40`,
           boxShadow: 'var(--glass-shadow)',
         }}
       >
@@ -300,20 +306,25 @@ export default function Dashboard() {
           <div className="space-y-3 max-w-lg">
             <div
               className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold"
-              style={{ background: 'var(--teal-dim)', border: '1px solid var(--glass-border-strong)', color: 'var(--teal)' }}
+              style={{ background: ageConfig.badgeBg, border: `1px solid ${ageConfig.accentColor}50`, color: ageConfig.accentColor }}
             >
-              <Sparkles size={13} className="animate-pulse" />
-              AI Dermatology Companion v2.4
+              <span>{ageConfig.icon}</span>
+              <span>{ageConfig.label} Interface Active</span>
             </div>
             <h1
               className="text-3xl md:text-4xl font-black tracking-tight"
               style={{ color: 'var(--text-primary)' }}
             >
-              Skin Health
-              <span className="gradient-text-teal"> Intelligence</span>
+              {ageMode === 'kids' && <>Skin Defender <span style={{ color: ageConfig.accentColor }}>Command</span></>}
+              {ageMode === 'teens' && <>Clear Skin <span className="gradient-text-teal">Intelligence</span></>}
+              {ageMode === 'seniors' && <>Golden Care <span style={{ color: ageConfig.accentColor }}>Skin Health</span></>}
+              {ageMode === 'adults' && <>Skin Health <span className="gradient-text-teal">Intelligence</span></>}
             </h1>
             <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-              Track lesion expansion, analyze ABCDE criteria, and generate clinical-grade reports with computer vision AI.
+              {ageMode === 'kids' && 'Fun & safe skin habit tracking, gentle rash detection, and superhero badges.'}
+              {ageMode === 'teens' && 'Track acne breakouts, UV sun danger index, and maintain your daily skincare streak.'}
+              {ageMode === 'seniors' && 'Easy-to-read skin monitoring, rash checkups, and 1-tap reports for your doctor or caregiver.'}
+              {ageMode === 'adults' && 'Track lesion expansion, analyze ABCDE criteria, and generate clinical-grade reports with computer vision AI.'}
             </p>
           </div>
 
@@ -324,9 +335,47 @@ export default function Dashboard() {
               to="/app/new-scan"
               className="inline-flex items-center gap-2.5 rounded-2xl px-6 py-3.5 text-sm font-extrabold premium-button shadow-lg"
             >
-              <Camera size={18} /> New AI Scan
+              <Camera size={18} /> {ageMode === 'kids' ? 'Take Hero Photo' : 'New AI Scan'}
             </Link>
           </div>
+        </div>
+      </div>
+
+      {/* Age-Specific Focus Widget */}
+      <div
+        className="rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm"
+        style={{
+          background: ageConfig.badgeBg,
+          border: `1px solid ${ageConfig.accentColor}35`,
+        }}
+      >
+        <div className="flex items-center gap-3">
+          <div
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xl"
+            style={{ background: 'var(--bg-card)' }}
+          >
+            {ageConfig.icon}
+          </div>
+          <div>
+            <div className="text-xs font-extrabold uppercase tracking-wider" style={{ color: ageConfig.accentColor }}>
+              {ageConfig.label} Priorities
+            </div>
+            <div className="text-xs mt-0.5" style={{ color: 'var(--text-primary)' }}>
+              {ageConfig.tagline}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          {ageConfig.focusAreas.slice(0, 3).map((f) => (
+            <span
+              key={f}
+              className="text-[10px] font-bold px-2.5 py-1 rounded-full"
+              style={{ background: 'var(--bg-card)', color: 'var(--text-secondary)', border: '1px solid var(--glass-border)' }}
+            >
+              • {f}
+            </span>
+          ))}
         </div>
       </div>
 

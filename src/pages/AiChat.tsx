@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react'
+import { useAgeMode, AgeMode } from '../hooks/useAgeMode'
 import { Send, Sparkles, User, Bot, RefreshCw } from 'lucide-react'
 
 type Message = {
@@ -8,16 +9,32 @@ type Message = {
   timestamp: string
 }
 
-const QUICK_TOPICS = [
-  '🔬 What is Vitiligo?',
-  '📊 What does my risk score mean?',
-  '☀️ How does UV affect skin conditions?',
-  '💊 What treatments exist for Psoriasis?',
-  '🧴 Best moisturizers for eczema',
-  '📸 When should I scan again?',
-  '🩺 When to see a dermatologist?',
-  '🧬 What is ABCDE rule?',
-]
+const AGE_QUICK_TOPICS: Record<AgeMode, string[]> = {
+  kids: [
+    '🦸 What are sunscreen superpowers?',
+    '🌿 Why does my eczema itch?',
+    '🧴 How does gentle moisturizer work?',
+    '🐝 What should I do for bug bites and redness?'
+  ],
+  teens: [
+    '🧼 Best daily routine for acne & breakouts?',
+    '☀️ What is the best SPF for oily skin?',
+    '💊 Salicylic Acid vs Benzoyl Peroxide?',
+    '⚡ How to prevent dark acne scars?'
+  ],
+  adults: [
+    '🔬 What is Vitiligo & Psoriasis?',
+    '📊 What does my progression risk score mean?',
+    '🧬 Explain the ABCDE melanoma rule',
+    '🩺 When should I visit a board-certified dermatologist?'
+  ],
+  seniors: [
+    '🧴 Best soothing moisturizers for fragile dry skin?',
+    '🩺 What are age spots vs pre-cancerous actinic keratoses?',
+    '🩸 Why does mature skin bruise easily?',
+    '📋 How can I share this scan report with my doctor?'
+  ]
+}
 
 const AI_RESPONSES: Record<string, string> = {
   'vitiligo': 'Vitiligo is a long-term skin condition characterized by patches of skin that lose their pigment. This occurs when melanocytes (pigment-producing cells) are destroyed. It affects 0.5–2% of people worldwide and can appear anywhere on the body. While not painful or contagious, it can impact self-esteem. Treatments include NB-UVB phototherapy, topical corticosteroids, and JAK inhibitors like ruxolitinib.',
@@ -28,6 +45,10 @@ const AI_RESPONSES: Record<string, string> = {
   'scan': 'For optimal monitoring, scan every 28–45 days for most conditions. Scan immediately if: the lesion grows rapidly, changes color dramatically, bleeds without trauma, or you develop new symptoms. After starting new treatment, scan at 14-day intervals to measure response. Always scan in consistent lighting (natural daylight) and same angle for accurate trend comparison.',
   'dermatologist': 'See a dermatologist urgently if: a lesion grows more than 2mm in a month, a mole has irregular borders or multiple colors, you see sudden bleeding or ulceration, you have new lumps under the skin, or your AI scan shows High or Urgent risk. For moderate conditions like mild psoriasis or eczema, schedule a routine appointment within 4–6 weeks.',
   'abcde': 'The ABCDE rule is used to identify potentially cancerous skin lesions:\n🅐 Asymmetry — one half doesn\'t match the other\n🅑 Border — irregular, ragged, or notched edges\n🅒 Color — multiple colors or uneven pigmentation\n🅓 Diameter — larger than 6mm (pencil eraser size)\n🅔 Evolution — any change in size, shape, or color\nIf a lesion meets any of these criteria, seek professional evaluation.',
+  'sunscreen': 'Sunscreen acts like an invisible protective shield! Mineral sunscreens with Zinc Oxide or Titanium Dioxide sit on top of your skin and bounce away harmful sun rays. Apply generously 15 minutes before heading outdoors, and reapply every 2 hours.',
+  'acne': 'For acne and breakouts, dermatologists recommend a gentle foaming cleanser, a 2% Salicylic Acid (BHA) or Benzoyl Peroxide spot treatment, lightweight oil-free moisturizer, and non-comedogenic SPF 50+. Avoid popping pimples to prevent hyperpigmentation and scarring.',
+  'bruise': 'Mature skin naturally produces less collagen and subcutaneous fat, making tiny capillary blood vessels closer to the surface and more susceptible to minor bumps. Using gentle ceramide creams and avoiding rough scrubbing helps protect fragile skin barriers.',
+  'doctor': 'You can generate a comprehensive PDF summary from the Reports page anytime. Bring it along to your doctor or dermatologist appointment so they can review the AI lesion boundary analysis and 30-day progression curves.',
   'default': 'That\'s a great question about skin health! As an AI assistant, I can provide general dermatological information, help you understand your scan results, and guide you on when to seek professional care. For personalized medical advice, always consult a board-certified dermatologist. Is there a specific condition, symptom, or scan result you\'d like me to explain?',
 }
 
@@ -59,11 +80,18 @@ function TypingDots() {
 }
 
 export default function AiChat() {
+  const { ageMode, config: ageConfig } = useAgeMode()
+  const activeTopics = AGE_QUICK_TOPICS[ageMode] || AGE_QUICK_TOPICS.adults
+
   const [messages, setMessages] = useState<Message[]>([
     {
       id: 1,
       role: 'ai',
-      content: 'Hello! I\'m your AI Skin Advisor powered by DermaPredict. I can help you understand your scan results, explain skin conditions, answer dermatology questions, and guide you on care routines. What would you like to know?',
+      content: ageMode === 'kids'
+        ? "🌟 Hello Skin Superhero! I'm your DermaPredict buddy. Ask me anything about taking care of your skin, rashes, gentle creams, or sun safety!"
+        : ageMode === 'seniors'
+        ? "Hello! I am your AI Skin Wellbeing Companion. I'm here to explain your scans in simple terms, provide hydration tips, and help prepare notes for your doctor."
+        : "Hello! I'm your AI Skin Advisor powered by DermaPredict. I can help you understand your scan results, explain skin conditions, answer dermatology questions, and guide you on care routines. What would you like to know?",
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     }
   ])
@@ -105,33 +133,37 @@ export default function AiChat() {
   }
 
   function clearChat() {
-    setMessages([{
-      id: Date.now(),
-      role: 'ai',
-      content: 'Chat cleared! How can I help you with your skin health today?',
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    }])
+    setMessages([
+      {
+        id: Date.now(),
+        role: 'ai',
+        content: ageMode === 'kids'
+          ? "🌟 Ready for a new skin question, Superhero! What would you like to know?"
+          : 'Chat history cleared. How can I help you today?',
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      }
+    ])
   }
 
   return (
-    <div className="max-w-2xl mx-auto flex flex-col h-[calc(100vh-120px)] md:h-[calc(100vh-100px)]">
+    <div className="max-w-3xl mx-auto flex flex-col h-[calc(100vh-140px)] md:h-[calc(100vh-100px)] animate-fade-in-up">
       {/* Header */}
       <div className="shrink-0 flex items-center justify-between mb-3">
         <div>
-          <div className="text-[10px] font-bold uppercase tracking-[0.28em] mb-1" style={{ color: 'var(--violet)' }}>
-            AI Advisor
+          <div className="text-[10px] font-bold uppercase tracking-[0.28em] mb-1" style={{ color: ageConfig.accentColor }}>
+            {ageConfig.label} Mode
           </div>
           <h2 className="text-2xl font-black" style={{ color: 'var(--text-primary)' }}>
-            Skin AI Chat
+            Skin AI Advisor
           </h2>
         </div>
         <div className="flex items-center gap-2">
           <div
             className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold"
-            style={{ background: 'var(--teal-dim)', border: '1px solid var(--glass-border-strong)', color: 'var(--teal)' }}
+            style={{ background: ageConfig.badgeBg, border: `1px solid ${ageConfig.accentColor}40`, color: ageConfig.accentColor }}
           >
-            <span className="h-2 w-2 rounded-full animate-pulse" style={{ background: 'var(--teal)' }} />
-            Online
+            <span>{ageConfig.icon}</span>
+            <span>AI Active</span>
           </div>
           <button
             onClick={clearChat}
@@ -148,15 +180,15 @@ export default function AiChat() {
       {/* Quick Topics */}
       <div className="shrink-0 mb-3">
         <div className="flex gap-2 overflow-x-auto pb-2" style={{ scrollbarWidth: 'none' }}>
-          {QUICK_TOPICS.map((topic) => (
+          {activeTopics.map((topic) => (
             <button
               key={topic}
               onClick={() => sendMessage(topic.replace(/^[^\w]*/, ''))}
               className="shrink-0 rounded-xl px-3 py-1.5 text-[11px] font-semibold transition-all whitespace-nowrap"
               style={{
-                background: 'var(--violet-dim)',
-                border: '1px solid var(--glass-border)',
-                color: 'var(--violet)',
+                background: ageConfig.badgeBg,
+                border: `1px solid ${ageConfig.accentColor}30`,
+                color: ageConfig.accentColor,
               }}
             >
               {topic}

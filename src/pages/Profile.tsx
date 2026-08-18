@@ -1,7 +1,9 @@
-import React, { useState } from 'react'
+import React, { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
-import { User, Mail, Calendar, Edit3, Save, X, LogOut, Shield, Camera, Flame, Activity, BarChart3 } from 'lucide-react'
+import { useAgeMode, AGE_CONFIGS, AgeMode } from '../hooks/useAgeMode'
+import { readScanHistory } from '../utils/appStorage'
+import { User, Mail, Calendar, Edit3, Save, X, LogOut, Shield, Camera, Flame, Activity, BarChart3, Sparkles } from 'lucide-react'
 
 const FITZPATRICK_TYPES = [
   { id: 1, label: 'Type I', desc: 'Very fair, always burns', color: '#ffe4c4' },
@@ -14,11 +16,26 @@ const FITZPATRICK_TYPES = [
 
 export default function Profile() {
   const { user, logout } = useAuth()
+  const { ageMode, setAgeMode, config: activeAgeConfig } = useAgeMode()
   const nav = useNavigate()
   const [editing, setEditing] = useState(false)
   const [skinType, setSkinType] = useState(2)
   const [historyNotes, setHistoryNotes] = useState('')
   const [allergies, setAllergies] = useState('')
+
+  const history = useMemo(() => readScanHistory(), [])
+
+  const totalScans = history.length
+  const conditionsCount = useMemo(() => {
+    const unique = new Set(history.map((s) => s.disease).filter(Boolean))
+    return unique.size
+  }, [history])
+
+  const avgRisk = useMemo(() => {
+    if (!history.length) return '0.00'
+    const sum = history.reduce((acc, s) => acc + (s.riskScore ?? 0.5), 0)
+    return (sum / history.length).toFixed(2)
+  }, [history])
 
   function handleLogout() {
     logout()
@@ -37,10 +54,10 @@ export default function Profile() {
     : 'U'
 
   const stats = [
-    { label: 'Total Scans', value: '—', icon: Camera, color: 'var(--teal)' },
+    { label: 'Total Scans', value: String(totalScans), icon: Camera, color: 'var(--teal)' },
     { label: 'Day Streak', value: '7', icon: Flame, color: 'var(--amber)' },
-    { label: 'Conditions', value: '—', icon: Activity, color: 'var(--violet)' },
-    { label: 'Risk Score Avg', value: '—', icon: BarChart3, color: 'var(--rose)' },
+    { label: 'Conditions', value: String(conditionsCount), icon: Activity, color: 'var(--violet)' },
+    { label: 'Risk Score Avg', value: avgRisk, icon: BarChart3, color: 'var(--rose)' },
   ]
 
   return (
@@ -154,6 +171,86 @@ export default function Profile() {
               </div>
             </div>
           ))}
+        </div>
+      </div>
+
+      {/* Age-Adaptive Interface Mode Card */}
+      <div className="premium-card rounded-3xl p-6 space-y-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-xl">{activeAgeConfig.icon}</span>
+              <h3 className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
+                Age-Adaptive Interface Mode
+              </h3>
+            </div>
+            <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
+              DermaPredict automatically customizes visual tone, clinical terminology, and health priorities
+            </p>
+          </div>
+          <span
+            className="text-[11px] font-extrabold px-3 py-1 rounded-full shrink-0"
+            style={{ background: activeAgeConfig.badgeBg, color: activeAgeConfig.accentColor, border: `1px solid ${activeAgeConfig.accentColor}40` }}
+          >
+            {activeAgeConfig.label}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {(Object.keys(AGE_CONFIGS) as AgeMode[]).map((modeKey) => {
+            const conf = AGE_CONFIGS[modeKey]
+            const isSelected = ageMode === modeKey
+            return (
+              <button
+                key={modeKey}
+                type="button"
+                onClick={() => setAgeMode(modeKey)}
+                className="text-left p-3.5 rounded-2xl transition-all relative overflow-hidden"
+                style={isSelected ? {
+                  background: conf.badgeBg,
+                  border: `2px solid ${conf.accentColor}`,
+                  boxShadow: `0 0 16px ${conf.accentColor}25`
+                } : {
+                  background: 'var(--bg-subtle)',
+                  border: '1px solid var(--glass-border)',
+                }}
+              >
+                <div className="flex items-center gap-2 mb-1.5">
+                  <span className="text-lg">{conf.icon}</span>
+                  <div className="font-bold text-xs" style={{ color: isSelected ? conf.accentColor : 'var(--text-primary)' }}>
+                    {conf.label}
+                  </div>
+                  <span className="text-[10px] ml-auto font-semibold px-2 py-0.5 rounded-full"
+                    style={{ background: 'var(--bg-card)', color: 'var(--text-muted)' }}>
+                    {conf.ageRange}
+                  </span>
+                </div>
+                <div className="text-[11px] leading-snug" style={{ color: 'var(--text-secondary)' }}>
+                  {conf.tagline}
+                </div>
+              </button>
+            )
+          })}
+        </div>
+
+        <div
+          className="rounded-2xl p-3 text-xs"
+          style={{ background: 'var(--bg-subtle)', border: '1px solid var(--glass-border)' }}
+        >
+          <div className="font-bold text-[11px] uppercase tracking-wider mb-1.5" style={{ color: activeAgeConfig.accentColor }}>
+            Target Focus Areas for {activeAgeConfig.label}:
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {activeAgeConfig.focusAreas.map((area) => (
+              <span
+                key={area}
+                className="text-[11px] px-2.5 py-1 rounded-lg font-medium"
+                style={{ background: 'var(--bg-card)', border: '1px solid var(--glass-border)', color: 'var(--text-primary)' }}
+              >
+                ✓ {area}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
 

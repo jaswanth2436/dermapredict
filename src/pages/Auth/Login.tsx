@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
-import { Eye, EyeOff, Zap, Lock, Mail } from 'lucide-react'
+import { Eye, EyeOff, Zap, Lock, Mail, X, CheckCircle2 } from 'lucide-react'
 
 export default function Login() {
   const [email, setEmail] = useState('')
@@ -10,6 +10,9 @@ export default function Login() {
   const [showPw, setShowPw] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [showForgotModal, setShowForgotModal] = useState(false)
+  const [forgotEmail, setForgotEmail] = useState('')
+  const [forgotSent, setForgotSent] = useState(false)
   const { login } = useAuth()
   const nav = useNavigate()
 
@@ -165,7 +168,18 @@ export default function Login() {
                     className="h-4 w-4 rounded" style={{ accentColor: '#00e5cc' }} />
                   Remember me
                 </label>
-                <a className="font-semibold transition-colors" href="#" style={{ color: '#00e5cc' }}>Forgot password?</a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setForgotEmail(email)
+                    setForgotSent(false)
+                    setShowForgotModal(true)
+                  }}
+                  className="font-semibold transition-colors hover:underline"
+                  style={{ color: '#00e5cc' }}
+                >
+                  Forgot password?
+                </button>
               </div>
 
               <div className="pt-1">
@@ -195,6 +209,72 @@ export default function Login() {
           </div>
         </div>
       </div>
+
+      {/* Forgot Password Modal */}
+      {showForgotModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in-up">
+          <div
+            className="w-full max-w-md rounded-3xl p-6 relative shadow-2xl"
+            style={{ background: '#0b1528', border: '1px solid rgba(0, 229, 204, 0.3)' }}
+          >
+            <button
+              onClick={() => setShowForgotModal(false)}
+              className="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-white"
+            >
+              <X size={18} />
+            </button>
+
+            <h3 className="text-xl font-bold text-white mb-2">Reset Your Password</h3>
+            <p className="text-xs text-slate-400 mb-4">
+              Enter your registered email address and we'll send you instructions to reset your account password.
+            </p>
+
+            {forgotSent ? (
+              <div className="rounded-2xl p-4 text-center space-y-3" style={{ background: 'rgba(0, 232, 125, 0.1)', border: '1px solid rgba(0, 232, 125, 0.3)' }}>
+                <CheckCircle2 size={32} className="mx-auto text-emerald-400" />
+                <div className="text-sm font-bold text-emerald-300">Password Reset Email Sent!</div>
+                <p className="text-xs text-slate-300">
+                  If an account exists for <span className="font-semibold text-white">{forgotEmail}</span>, you will receive reset instructions shortly.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setShowForgotModal(false)}
+                  className="mt-2 w-full py-2.5 rounded-xl text-xs font-bold premium-button"
+                >
+                  Back to Sign In
+                </button>
+              </div>
+            ) : (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  if (!forgotEmail) return
+                  setForgotSent(true)
+                }}
+                className="space-y-4"
+              >
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">Email Address</label>
+                  <input
+                    type="email"
+                    required
+                    value={forgotEmail}
+                    onChange={(e) => setForgotEmail(e.target.value)}
+                    placeholder="name@example.com"
+                    className="input-dark w-full rounded-xl px-4 py-2.5 text-sm"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="w-full py-3 rounded-xl text-xs font-bold premium-button shadow-lg"
+                >
+                  Send Reset Instructions
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   )
 }

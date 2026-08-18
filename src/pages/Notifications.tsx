@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Bell, AlertTriangle, CheckCircle2, Info, Clock, X, TrendingUp, Calendar } from 'lucide-react'
 
 type Notif = {
@@ -130,12 +131,12 @@ export default function Notifications() {
             In 2 days — optimal 30-day monitoring cycle
           </div>
         </div>
-        <a
-          href="/app/new-scan"
-          className="rounded-xl px-3.5 py-1.5 text-xs font-bold shrink-0 premium-button shadow-sm"
+        <Link
+          to="/app/new-scan"
+          className="rounded-xl px-3.5 py-1.5 text-xs font-bold shrink-0 premium-button shadow-sm inline-block"
         >
           Scan Now
-        </a>
+        </Link>
       </div>
 
       {/* Notifications List */}

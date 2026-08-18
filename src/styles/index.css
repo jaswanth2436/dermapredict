@@ -411,3 +411,46 @@ body {
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
+
+/* ============================================================
+   AGE-ADAPTIVE INTERFACE MODES
+   ============================================================ */
+/* Kids / Junior Mode */
+.age-mode-kids .premium-card {
+  border-radius: 28px !important;
+  border-color: rgba(255, 112, 166, 0.25) !important;
+}
+.age-mode-kids .premium-button {
+  border-radius: 20px !important;
+  font-size: 1.05rem !important;
+  padding-top: 0.85rem !important;
+  padding-bottom: 0.85rem !important;
+}
+
+/* Senior / Golden Care Mode - High contrast & large touch targets */
+.age-mode-seniors {
+  font-size: 1.06rem;
+}
+.age-mode-seniors h1,
+.age-mode-seniors h2,
+.age-mode-seniors h3 {
+  letter-spacing: normal !important;
+  font-weight: 800 !important;
+}
+.age-mode-seniors p,
+.age-mode-seniors span,
+.age-mode-seniors button {
+  line-height: 1.6 !important;
+}
+.age-mode-seniors .premium-card {
+  border-width: 1.5px !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+}
+.theme-light.age-mode-seniors .premium-card {
+  border-color: rgba(0, 0, 0, 0.2) !important;
+}
+.age-mode-seniors button,
+.age-mode-seniors a {
+  min-height: 44px;
+}
+

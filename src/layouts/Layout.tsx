@@ -4,14 +4,16 @@ import Sidebar from '../components/Sidebar'
 import BottomNav from '../components/BottomNav'
 import Header from '../components/Header'
 import { useTheme } from '../hooks/useTheme'
+import { useAgeMode } from '../hooks/useAgeMode'
 
 export default function Layout() {
   const { theme } = useTheme()
+  const { ageMode } = useAgeMode()
 
-  // Apply theme class to documentElement so CSS vars cascade correctly
+  // Apply theme and age-mode class to documentElement so CSS vars cascade correctly
   useEffect(() => {
-    document.documentElement.className = theme === 'dark' ? 'theme-dark' : 'theme-light'
-  }, [theme])
+    document.documentElement.className = `${theme === 'dark' ? 'theme-dark' : 'theme-light'} age-mode-${ageMode}`
+  }, [theme, ageMode])
 
   const isDark = theme === 'dark'
 

@@ -19,6 +19,7 @@ import NotFound from './pages/NotFound'
 import Layout from './layouts/Layout'
 import { AuthProvider, useAuth } from './hooks/useAuth'
 import { ThemeProvider } from './hooks/useTheme'
+import { AgeModeProvider } from './hooks/useAgeMode'
 
 function Protected({ children }: { children: JSX.Element }) {
   const { user } = useAuth()
@@ -36,7 +37,8 @@ export default function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
-        <Routes>
+        <AgeModeProvider>
+          <Routes>
           <Route path="/" element={<Splash />} />
           <Route path="/login" element={<PublicOnly><Login /></PublicOnly>} />
           <Route path="/signup" element={<PublicOnly><Signup /></PublicOnly>} />
@@ -65,6 +67,7 @@ export default function App() {
 
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </AgeModeProvider>
       </AuthProvider>
     </ThemeProvider>
   )

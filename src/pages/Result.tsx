@@ -74,12 +74,12 @@ export default function Result() {
         setScan(matchedScan)
         if (!cached) {
           setResult({
-            disease: matchedScan.disease,
+            disease: matchedScan.disease || 'Unknown Lesion',
             confidence: Number(matchedScan.confidence || 0.9),
             affectedArea: Number(matchedScan.affectedArea || 0),
             previousAffectedArea: Number(matchedScan.previousAffectedArea || 0),
             change: matchedScan.previousAffectedArea != null ? Number((Number(matchedScan.affectedArea) - Number(matchedScan.previousAffectedArea)).toFixed(1)) : 0,
-            progressionRisk: matchedScan.progressionRisk,
+            progressionRisk: matchedScan.progressionRisk || 'Moderate',
             riskScore: Number(matchedScan.riskScore || 0.5),
             bodyLocation: matchedScan.bodyLocation,
             urgencyLevel: matchedScan.urgencyLevel,

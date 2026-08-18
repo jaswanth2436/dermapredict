@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
-import { BookOpen, ChevronDown, ChevronUp, AlertTriangle, CheckCircle2, Info } from 'lucide-react'
+import { useAgeMode } from '../hooks/useAgeMode'
+import { BookOpen, ChevronDown, ChevronUp, AlertTriangle, CheckCircle2, Info, Sparkles } from 'lucide-react'
 
 type Condition = {
   id: string
@@ -15,6 +16,7 @@ type Condition = {
   treatments: string[]
   whenToSeeDoctor: string
   abcdeRisk: number
+  ageCategories?: ('kids' | 'teens' | 'adults' | 'seniors')[]
 }
 
 const CONDITIONS: Condition[] = [
@@ -32,6 +34,7 @@ const CONDITIONS: Condition[] = [
     treatments: ['Topical corticosteroids and vitamin D analogues', 'Narrowband UVB phototherapy', 'Systemic: methotrexate, cyclosporine', 'Biologics: adalimumab, secukinumab, risankizumab', 'Daily moisturizing to prevent dryness'],
     whenToSeeDoctor: 'See a dermatologist if plaques cover more than 10% of your body, affect joints, or impact quality of life significantly.',
     abcdeRisk: 20,
+    ageCategories: ['adults', 'seniors', 'teens'],
   },
   {
     id: 'vitiligo',
@@ -47,6 +50,7 @@ const CONDITIONS: Condition[] = [
     treatments: ['Narrowband UVB (NB-UVB) phototherapy', 'Topical corticosteroids and calcineurin inhibitors', 'JAK inhibitors (ruxolitinib cream — FDA approved)', 'Surgical options (skin grafting) for stable vitiligo', 'Cosmetic camouflage products'],
     whenToSeeDoctor: 'See a dermatologist when patches are expanding rapidly, affecting the face/hands, or causing psychological distress.',
     abcdeRisk: 15,
+    ageCategories: ['adults', 'teens', 'kids'],
   },
   {
     id: 'eczema',
@@ -62,6 +66,7 @@ const CONDITIONS: Condition[] = [
     treatments: ['Ceramide-rich moisturizers (applied immediately after bathing)', 'Topical corticosteroids for flares', 'Topical calcineurin inhibitors (tacrolimus, pimecrolimus)', 'Dupilumab (Dupixent) biologic for moderate-severe cases', 'Antihistamines for itch relief'],
     whenToSeeDoctor: 'See a doctor if the rash is severe or widespread, interfering with sleep, or showing signs of infection (yellow crusting, swelling).',
     abcdeRisk: 10,
+    ageCategories: ['kids', 'teens', 'adults', 'seniors'],
   },
   {
     id: 'melanoma',
@@ -77,6 +82,7 @@ const CONDITIONS: Condition[] = [
     treatments: ['Surgical excision (primary treatment)', 'Sentinel lymph node biopsy', 'Immunotherapy (pembrolizumab, nivolumab)', 'Targeted therapy (BRAF/MEK inhibitors)', 'Radiation and chemotherapy for advanced stages'],
     whenToSeeDoctor: 'See a dermatologist IMMEDIATELY if any mole or lesion meets ABCDE criteria, changes rapidly, or bleeds without trauma.',
     abcdeRisk: 85,
+    ageCategories: ['adults', 'seniors'],
   },
   {
     id: 'acne',
@@ -92,6 +98,7 @@ const CONDITIONS: Condition[] = [
     treatments: ['Topical retinoids (tretinoin, adapalene)', 'Benzoyl peroxide and salicylic acid', 'Topical/oral antibiotics for inflammatory acne', 'Oral isotretinoin (Accutane) for severe cases', 'Hormonal treatments for women (spironolactone, OCPs)', 'Professional chemical peels and light therapy'],
     whenToSeeDoctor: 'See a dermatologist if OTC treatments fail after 3 months, if nodular/cystic acne develops, or if significant scarring appears.',
     abcdeRisk: 5,
+    ageCategories: ['teens', 'adults', 'kids'],
   },
   {
     id: 'dermatomyositis',
@@ -107,6 +114,7 @@ const CONDITIONS: Condition[] = [
     treatments: ['Systemic corticosteroids (first-line)', 'Steroid-sparing agents: azathioprine, methotrexate', 'IVIG (intravenous immunoglobulin) for refractory cases', 'Rituximab and other biologics', 'Physical therapy for muscle strength', 'Strict sun protection'],
     whenToSeeDoctor: 'Seek URGENT evaluation if you notice Gottron papules, heliotrope rash, or unexplained muscle weakness. This condition requires specialist care.',
     abcdeRisk: 70,
+    ageCategories: ['adults', 'seniors', 'kids'],
   },
 ]
 
@@ -134,36 +142,71 @@ function RiskBar({ value }: { value: number }) {
 }
 
 export default function Learn() {
+  const { ageMode, config: ageConfig } = useAgeMode()
+  const [selectedCategory, setSelectedCategory] = useState<string>('all')
   const [expanded, setExpanded] = useState<string | null>(null)
   const [search, setSearch] = useState('')
 
-  const filtered = CONDITIONS.filter((c) =>
-    !search || c.name.toLowerCase().includes(search.toLowerCase()) || c.tagline.toLowerCase().includes(search.toLowerCase())
-  )
+  const filtered = CONDITIONS.filter((c) => {
+    const matchesSearch = !search || c.name.toLowerCase().includes(search.toLowerCase()) || c.tagline.toLowerCase().includes(search.toLowerCase())
+    const matchesCategory = selectedCategory === 'all'
+      ? true
+      : c.ageCategories?.includes(selectedCategory as any)
+    return matchesSearch && matchesCategory
+  })
 
   return (
     <div className="max-w-3xl space-y-6 pb-24 md:pb-0 animate-fade-in-up">
       {/* Header */}
       <div>
-        <div className="text-[10px] font-bold uppercase tracking-[0.28em] mb-1" style={{ color: 'var(--amber)' }}>
-          Education Hub
+        <div className="text-[10px] font-bold uppercase tracking-[0.28em] mb-1" style={{ color: ageConfig.accentColor }}>
+          Education Hub • {ageConfig.label}
         </div>
         <h2 className="text-3xl font-black" style={{ color: 'var(--text-primary)' }}>
           Skin Conditions Library
         </h2>
         <p className="text-sm mt-1.5" style={{ color: 'var(--text-muted)' }}>
-          Evidence-based information about common dermatological conditions
+          Evidence-based information tailored for {ageConfig.label.toLowerCase()} monitoring
         </p>
       </div>
 
-      {/* Search */}
-      <input
-        type="text"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        placeholder="Search conditions..."
-        className="input-dark w-full rounded-xl px-4 py-2.5 text-sm"
-      />
+      {/* Category Pills & Search */}
+      <div className="space-y-3">
+        <div className="flex flex-wrap gap-2">
+          {[
+            { id: 'all', label: 'All Conditions' },
+            { id: 'kids', label: '🧒 Kids Focus' },
+            { id: 'teens', label: '🧑‍🎤 Teens Focus' },
+            { id: 'adults', label: '🩺 Adult Focus' },
+            { id: 'seniors', label: '👓 Seniors Focus' },
+          ].map((cat) => (
+            <button
+              key={cat.id}
+              onClick={() => setSelectedCategory(cat.id)}
+              className="text-xs font-bold px-3.5 py-1.5 rounded-xl transition-all"
+              style={selectedCategory === cat.id ? {
+                background: ageConfig.accentColor,
+                color: '#060c1a',
+                boxShadow: `0 0 14px ${ageConfig.accentColor}40`
+              } : {
+                background: 'var(--bg-subtle)',
+                border: '1px solid var(--glass-border)',
+                color: 'var(--text-muted)'
+              }}
+            >
+              {cat.label}
+            </button>
+          ))}
+        </div>
+
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search conditions, symptoms, treatments..."
+          className="input-dark w-full rounded-xl px-4 py-2.5 text-sm"
+        />
+      </div>
 
       {/* Conditions */}
       <div className="space-y-3">
