@@ -3,8 +3,8 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        primary: '#0ea5a4',
-        primaryDark: '#048481'
+        primary: '#2dd4bf',
+        primaryDark: '#0f766e'
       }
     }
   },
