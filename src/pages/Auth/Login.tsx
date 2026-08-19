@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import { Eye, EyeOff, Zap, Lock, Mail, X, CheckCircle2 } from 'lucide-react'
+import InstallPrompt from '../../components/InstallPrompt'
 
 export default function Login() {
   const [email, setEmail] = useState('')
@@ -113,6 +114,11 @@ export default function Login() {
                 style={{ background: 'linear-gradient(135deg, #00e5cc, #7c5cff)', boxShadow: '0 0 16px rgba(0,229,204,0.25)' }}>
                 <Zap size={18} fill="white" className="text-white" />
               </div>
+            </div>
+
+            {/* PWA Install Button - Only appears on Login and vanishes once installed */}
+            <div className="mb-6">
+              <InstallPrompt />
             </div>
 
             {error && (
