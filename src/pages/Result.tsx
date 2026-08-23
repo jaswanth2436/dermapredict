@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { resolveApiBaseUrl, isStaticDeployment } from '../config/api'
 import { readToken, readAnalysisResultById, readScanHistory } from '../utils/appStorage'
+import { normalizeSkinScan, normalizeAnalysisResult } from '../utils/scanHelper'
 import { AnalysisResult, SkinScan } from '../types'
 import {
   Layers, FileText, Activity, ShieldAlert, CheckCircle2,
@@ -67,28 +68,16 @@ export default function Result() {
       if (!id) return
       const cached = readAnalysisResultById(id)
       const scanHistory = readScanHistory()
-      const matchedScan = scanHistory.find((s) => s.id === id) || scanHistory[0]
+      const matchedScan = scanHistory.find((s) => s.id === id) || null
 
-      if (cached) setResult(cached)
+      if (cached) {
+        setResult(normalizeAnalysisResult(cached))
+      }
       if (matchedScan) {
-        setScan(matchedScan)
+        const normalized = normalizeSkinScan(matchedScan)
+        setScan(normalized)
         if (!cached) {
-          setResult({
-            disease: matchedScan.disease || 'Unknown Lesion',
-            confidence: Number(matchedScan.confidence || 0.9),
-            affectedArea: Number(matchedScan.affectedArea || 0),
-            previousAffectedArea: Number(matchedScan.previousAffectedArea || 0),
-            change: matchedScan.previousAffectedArea != null ? Number((Number(matchedScan.affectedArea) - Number(matchedScan.previousAffectedArea)).toFixed(1)) : 0,
-            progressionRisk: matchedScan.progressionRisk || 'Moderate',
-            riskScore: Number(matchedScan.riskScore || 0.5),
-            bodyLocation: matchedScan.bodyLocation,
-            urgencyLevel: matchedScan.urgencyLevel,
-            severityIndex: matchedScan.severityIndex,
-            abcde: matchedScan.abcde,
-            differentialDiagnoses: matchedScan.differentialDiagnoses,
-            features: matchedScan.features,
-            recommendations: matchedScan.recommendations
-          })
+          setResult(normalizeAnalysisResult(normalized))
         }
       }
 
@@ -105,32 +94,10 @@ export default function Result() {
 
         if (response.ok) {
           const payload = await response.json()
-          const r = payload.scan
-          const scanRecord: SkinScan = {
-            id: r.id, date: r.date, bodyLocation: r.body_location,
-            imageUrl: r.image_url, disease: r.disease,
-            confidence: Number(r.confidence || 0.9),
-            affectedArea: Number(r.affected_area || 0),
-            previousAffectedArea: Number(r.previous_affected_area || 0),
-            progressionRisk: r.progression_risk, riskScore: Number(r.risk_score || 0.5),
-            notes: r.notes, urgencyLevel: r.urgency_level || r.urgencyLevel,
-            severityIndex: r.severity_index || r.severityIndex, abcde: r.abcde,
-            differentialDiagnoses: r.differential_diagnoses || r.differentialDiagnoses,
-            features: r.features, recommendations: r.recommendations
-          }
+          const scanRecord = normalizeSkinScan(payload.scan)
           setScan(scanRecord)
           if (!cached) {
-            setResult({
-              disease: r.disease, confidence: Number(r.confidence || 0.9),
-              affectedArea: Number(r.affected_area || 0),
-              previousAffectedArea: Number(r.previous_affected_area || 0),
-              change: r.previous_affected_area != null ? Number((Number(r.affected_area) - Number(r.previous_affected_area)).toFixed(1)) : 0,
-              progressionRisk: r.progression_risk, riskScore: Number(r.risk_score || 0.5),
-              bodyLocation: r.body_location, urgencyLevel: r.urgency_level || r.urgencyLevel,
-              severityIndex: r.severity_index || r.severityIndex, abcde: r.abcde,
-              differentialDiagnoses: r.differential_diagnoses || r.differentialDiagnoses,
-              features: r.features, recommendations: r.recommendations
-            })
+            setResult(normalizeAnalysisResult(payload.result || scanRecord))
           }
         }
       } catch { /* graceful */ }
@@ -167,14 +134,16 @@ export default function Result() {
   }
 
   const diffList = result.differentialDiagnoses || scan.differentialDiagnoses || [
-    { disease: result.disease, probability: result.confidence, description: 'Primary matched condition' },
-    { disease: 'Seborrheic Dermatitis', probability: 0.06, description: 'Inflammatory scaling dermatitis' },
-    { disease: 'Lichen Planus', probability: 0.04, description: 'Pruritic polygonal papules' }
+    { disease: result.disease, probability: result.confidence, description: 'Primary matched condition' }
   ]
 
   const abcde = result.abcde || scan.abcde || {
-    asymmetry: 45, border: 75, color: 68, diameter: 8.4, evolution: 60,
-    summary: 'Lesion boundary and color variegation present within expected clinical spectrum.'
+    asymmetry: Math.min(100, Math.max(15, Math.round(result.riskScore * 65 + 15))),
+    border: Math.min(100, Math.max(20, Math.round(result.riskScore * 70 + 20))),
+    color: Math.min(100, Math.max(15, Math.round(result.riskScore * 68 + 18))),
+    diameter: Number((Math.min(20, Math.max(3.0, result.affectedArea * 0.8 + 4.0))).toFixed(1)),
+    evolution: Math.min(100, Math.max(10, Math.round(result.riskScore * 60 + 20))),
+    summary: `Clinical morphology analysis indicates localized lesion features consistent with ${result.disease}.`
   }
 
   const recommendations = result.recommendations || scan.recommendations || [

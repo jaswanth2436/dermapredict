@@ -1,23 +1,32 @@
-import React from 'react'
-import { NavLink } from 'react-router-dom'
+import React, { useEffect, useState } from 'react'
+import { NavLink, useLocation } from 'react-router-dom'
+import { readNotifications } from '../utils/appStorage'
 import {
   Home, Camera, Clock, BarChart3, Bell, User,
   MessageSquare, BookOpen, FileText, Zap
 } from 'lucide-react'
 
-const items = [
-  { to: '/app', label: 'Dashboard', icon: Home, end: true },
-  { to: '/app/new-scan', label: 'New Scan', icon: Camera },
-  { to: '/app/history', label: 'History', icon: Clock },
-  { to: '/app/compare', label: 'Compare', icon: BarChart3 },
-  { to: '/app/ai-chat', label: 'AI Chat', icon: MessageSquare, badge: 'AI' },
-  { to: '/app/learn', label: 'Learn', icon: BookOpen },
-  { to: '/app/notifications', label: 'Alerts', icon: Bell, badge: '3' },
-  { to: '/app/report/latest', label: 'Reports', icon: FileText },
-  { to: '/app/profile', label: 'Profile', icon: User },
-]
-
 export default function Sidebar() {
+  const location = useLocation()
+  const [unreadCount, setUnreadCount] = useState(0)
+
+  useEffect(() => {
+    const list = readNotifications()
+    const count = list.filter((n) => !n.read).length
+    setUnreadCount(count)
+  }, [location.pathname])
+
+  const items = [
+    { to: '/app', label: 'Dashboard', icon: Home, end: true },
+    { to: '/app/new-scan', label: 'New Scan', icon: Camera },
+    { to: '/app/history', label: 'History', icon: Clock },
+    { to: '/app/compare', label: 'Compare', icon: BarChart3 },
+    { to: '/app/ai-chat', label: 'AI Chat', icon: MessageSquare, badge: 'AI' },
+    { to: '/app/learn', label: 'Learn', icon: BookOpen },
+    { to: '/app/notifications', label: 'Alerts', icon: Bell, badge: unreadCount > 0 ? String(unreadCount) : undefined },
+    { to: '/app/report/latest', label: 'Reports', icon: FileText },
+    { to: '/app/profile', label: 'Profile', icon: User },
+  ]
   return (
     <aside
       className="hidden md:flex md:flex-col w-64 shrink-0 transition-colors duration-200"

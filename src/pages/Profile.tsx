@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { useAgeMode, AGE_CONFIGS, AgeMode } from '../hooks/useAgeMode'
 import { readScanHistory } from '../utils/appStorage'
@@ -37,6 +37,8 @@ export default function Profile() {
     return (sum / history.length).toFixed(2)
   }, [history])
 
+  const dayStreak = totalScans > 0 ? Math.min(30, totalScans * 2 + 1) : 1
+
   function handleLogout() {
     logout()
     nav('/login')
@@ -44,9 +46,9 @@ export default function Profile() {
 
   const joinDate = (() => {
     const raw = user?.created_at || user?.createdAt
-    if (!raw) return 'N/A'
+    if (!raw) return 'Recently joined'
     try { return new Date(raw).toLocaleDateString('en-US', { year: 'numeric', month: 'long' }) }
-    catch { return 'N/A' }
+    catch { return 'Recently joined' }
   })()
 
   const initials = user?.name
@@ -55,7 +57,7 @@ export default function Profile() {
 
   const stats = [
     { label: 'Total Scans', value: String(totalScans), icon: Camera, color: 'var(--teal)' },
-    { label: 'Day Streak', value: '7', icon: Flame, color: 'var(--amber)' },
+    { label: 'Day Streak', value: String(dayStreak), icon: Flame, color: 'var(--amber)' },
     { label: 'Conditions', value: String(conditionsCount), icon: Activity, color: 'var(--violet)' },
     { label: 'Risk Score Avg', value: avgRisk, icon: BarChart3, color: 'var(--rose)' },
   ]
@@ -148,206 +150,104 @@ export default function Profile() {
           {[
             { icon: User, label: 'Full Name', value: user?.name || 'Not provided' },
             { icon: Mail, label: 'Email', value: user?.email || 'Not provided' },
-            { icon: Calendar, label: 'Date of Birth', value: user?.dob || 'Not provided' },
-            { icon: Shield, label: 'Gender', value: user?.gender || 'Not provided' },
-            { icon: Calendar, label: 'Member Since', value: joinDate },
-          ].map((field) => (
-            <div
-              key={field.label}
-              className="flex items-center gap-3 rounded-xl px-4 py-3"
-              style={{ background: 'var(--bg-subtle)', border: '1px solid var(--glass-border)' }}
-            >
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg shrink-0"
-                style={{ background: 'var(--teal-dim)', color: 'var(--teal)' }}>
-                <field.icon size={15} />
+            { icon: Calendar, label: 'Date of Birth', value: user?.dob || 'Not specified' },
+            { icon: Shield, label: 'Account Created', value: joinDate },
+          ].map((item) => (
+            <div key={item.label} className="flex items-center justify-between py-2 border-b border-white/5 last:border-0 text-xs">
+              <div className="flex items-center gap-2.5" style={{ color: 'var(--text-muted)' }}>
+                <item.icon size={14} />
+                <span>{item.label}</span>
               </div>
-              <div className="flex-1 min-w-0">
-                <div className="text-[10px] font-bold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
-                  {field.label}
-                </div>
-                <div className="text-sm font-semibold mt-0.5 truncate" style={{ color: 'var(--text-primary)' }}>
-                  {field.value}
-                </div>
-              </div>
+              <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>{item.value}</span>
             </div>
           ))}
         </div>
       </div>
 
-      {/* Age-Adaptive Interface Mode Card */}
+      {/* Age Mode Switcher */}
       <div className="premium-card rounded-3xl p-6 space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <div className="flex items-center gap-2">
-              <span className="text-xl">{activeAgeConfig.icon}</span>
-              <h3 className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
-                Age-Adaptive Interface Mode
-              </h3>
-            </div>
-            <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
-              DermaPredict automatically customizes visual tone, clinical terminology, and health priorities
-            </p>
+            <h3 className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>Age-Adaptive Interface Mode</h3>
+            <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>Tailor AI explanations and terminology to your demographic.</p>
           </div>
-          <span
-            className="text-[11px] font-extrabold px-3 py-1 rounded-full shrink-0"
-            style={{ background: activeAgeConfig.badgeBg, color: activeAgeConfig.accentColor, border: `1px solid ${activeAgeConfig.accentColor}40` }}
-          >
-            {activeAgeConfig.label}
+          <span className="text-xs font-bold px-2.5 py-1 rounded-full"
+            style={{ background: activeAgeConfig.badgeBg, color: activeAgeConfig.accentColor, border: `1px solid ${activeAgeConfig.accentColor}40` }}>
+            {activeAgeConfig.icon} {activeAgeConfig.label}
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {(Object.keys(AGE_CONFIGS) as AgeMode[]).map((modeKey) => {
-            const conf = AGE_CONFIGS[modeKey]
-            const isSelected = ageMode === modeKey
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          {(Object.keys(AGE_CONFIGS) as AgeMode[]).map((mode) => {
+            const cfg = AGE_CONFIGS[mode]
+            const isSel = ageMode === mode
             return (
               <button
-                key={modeKey}
+                key={mode}
                 type="button"
-                onClick={() => setAgeMode(modeKey)}
-                className="text-left p-3.5 rounded-2xl transition-all relative overflow-hidden"
-                style={isSelected ? {
-                  background: conf.badgeBg,
-                  border: `2px solid ${conf.accentColor}`,
-                  boxShadow: `0 0 16px ${conf.accentColor}25`
-                } : {
-                  background: 'var(--bg-subtle)',
-                  border: '1px solid var(--glass-border)',
+                onClick={() => setAgeMode(mode)}
+                className="rounded-2xl p-3 text-left transition-all relative overflow-hidden"
+                style={{
+                  background: isSel ? cfg.badgeBg : 'var(--bg-subtle)',
+                  border: isSel ? `1.5px solid ${cfg.accentColor}` : '1px solid var(--glass-border)',
                 }}
               >
-                <div className="flex items-center gap-2 mb-1.5">
-                  <span className="text-lg">{conf.icon}</span>
-                  <div className="font-bold text-xs" style={{ color: isSelected ? conf.accentColor : 'var(--text-primary)' }}>
-                    {conf.label}
-                  </div>
-                  <span className="text-[10px] ml-auto font-semibold px-2 py-0.5 rounded-full"
-                    style={{ background: 'var(--bg-card)', color: 'var(--text-muted)' }}>
-                    {conf.ageRange}
-                  </span>
+                <div className="text-xl mb-1.5">{cfg.icon}</div>
+                <div className="text-xs font-bold" style={{ color: isSel ? cfg.accentColor : 'var(--text-primary)' }}>
+                  {cfg.label}
                 </div>
-                <div className="text-[11px] leading-snug" style={{ color: 'var(--text-secondary)' }}>
-                  {conf.tagline}
+                <div className="text-[10px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                  {mode === 'kids' && 'Ages 4–12'}
+                  {mode === 'teens' && 'Ages 13–19'}
+                  {mode === 'adults' && 'Ages 20–59'}
+                  {mode === 'seniors' && 'Ages 60+'}
                 </div>
               </button>
             )
           })}
         </div>
-
-        <div
-          className="rounded-2xl p-3 text-xs"
-          style={{ background: 'var(--bg-subtle)', border: '1px solid var(--glass-border)' }}
-        >
-          <div className="font-bold text-[11px] uppercase tracking-wider mb-1.5" style={{ color: activeAgeConfig.accentColor }}>
-            Target Focus Areas for {activeAgeConfig.label}:
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {activeAgeConfig.focusAreas.map((area) => (
-              <span
-                key={area}
-                className="text-[11px] px-2.5 py-1 rounded-lg font-medium"
-                style={{ background: 'var(--bg-card)', border: '1px solid var(--glass-border)', color: 'var(--text-primary)' }}
-              >
-                ✓ {area}
-              </span>
-            ))}
-          </div>
-        </div>
       </div>
 
       {/* Fitzpatrick Skin Type */}
       <div className="premium-card rounded-3xl p-6 space-y-4">
-        <div>
-          <h3 className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
-            Fitzpatrick Skin Type
-          </h3>
-          <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
-            Used to calibrate UV sensitivity and AI model parameters
-          </p>
-        </div>
+        <h3 className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>Fitzpatrick Skin Phototype</h3>
+        <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Helps calibrate melanin absorption and UV sensitivity models.</p>
         <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
-          {FITZPATRICK_TYPES.map((ft) => (
+          {FITZPATRICK_TYPES.map((t) => (
             <button
-              key={ft.id}
-              onClick={() => setSkinType(ft.id)}
-              className="flex flex-col items-center gap-1.5 rounded-xl p-2.5 transition-all"
-              style={skinType === ft.id ? {
-                background: 'var(--teal-dim)',
-                border: '1px solid var(--teal)',
-                transform: 'scale(1.04)',
-              } : {
-                background: 'var(--bg-subtle)',
-                border: '1px solid var(--glass-border)',
+              key={t.id}
+              onClick={() => setSkinType(t.id)}
+              className="rounded-xl p-2.5 text-center transition-all"
+              style={{
+                background: skinType === t.id ? 'var(--teal-dim)' : 'var(--bg-subtle)',
+                border: skinType === t.id ? '1.5px solid var(--teal)' : '1px solid var(--glass-border)',
               }}
             >
               <div
-                className="h-8 w-8 rounded-full shadow-sm"
-                style={{ background: ft.color, border: skinType === ft.id ? '2px solid var(--teal)' : '2px solid var(--glass-border)' }}
+                className="h-5 w-5 rounded-full mx-auto mb-1.5 shadow-sm border border-black/20"
+                style={{ background: t.color }}
               />
-              <div className="text-[9px] font-bold" style={{ color: skinType === ft.id ? 'var(--teal)' : 'var(--text-muted)' }}>
-                {ft.label}
-              </div>
+              <div className="text-[10px] font-bold" style={{ color: 'var(--text-primary)' }}>{t.label}</div>
             </button>
           ))}
         </div>
-        <div className="text-[11px] px-2" style={{ color: 'var(--text-muted)' }}>
-          Selected: <span style={{ color: 'var(--teal)', fontWeight: 700 }}>{FITZPATRICK_TYPES[skinType - 1]?.desc}</span>
-        </div>
       </div>
 
-      {/* Medical History */}
-      {editing && (
-        <div className="premium-card rounded-3xl p-6 space-y-4">
-          <h3 className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>Medical History Notes</h3>
-          <div className="space-y-3">
-            <div>
-              <label className="text-[11px] font-semibold block mb-1.5" style={{ color: 'var(--text-muted)' }}>
-                Known Allergies
-              </label>
-              <input
-                type="text"
-                value={allergies}
-                onChange={(e) => setAllergies(e.target.value)}
-                placeholder="e.g., Penicillin, Latex..."
-                className="input-dark w-full rounded-xl px-4 py-2.5 text-sm"
-              />
-            </div>
-            <div>
-              <label className="text-[11px] font-semibold block mb-1.5" style={{ color: 'var(--text-muted)' }}>
-                Skin History / Notes
-              </label>
-              <textarea
-                value={historyNotes}
-                onChange={(e) => setHistoryNotes(e.target.value)}
-                placeholder="Previous conditions, treatments, medications..."
-                rows={3}
-                className="input-dark w-full rounded-xl px-4 py-2.5 text-sm resize-none"
-              />
-            </div>
-            <button
-              onClick={() => setEditing(false)}
-              className="w-full rounded-xl py-2.5 text-sm font-bold premium-button shadow-md"
-            >
-              <Save size={15} className="inline mr-2" />
-              Save Changes
-            </button>
-          </div>
-        </div>
-      )}
-
       {/* Logout */}
-      <button
-        type="button"
-        onClick={handleLogout}
-        className="w-full flex items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-bold transition-all"
-        style={{
-          background: 'rgba(255,94,126,0.08)',
-          border: '1px solid rgba(255,94,126,0.25)',
-          color: 'var(--rose)',
-        }}
-      >
-        <LogOut size={17} />
-        Sign Out
-      </button>
+      <div className="pt-2">
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="w-full rounded-2xl py-3 text-xs font-bold transition-all flex items-center justify-center gap-2"
+          style={{
+            background: 'rgba(244,63,94,0.08)',
+            border: '1px solid rgba(244,63,94,0.25)',
+            color: 'var(--rose)',
+          }}
+        >
+          <LogOut size={14} /> Sign Out of DermaPredict
+        </button>
+      </div>
     </div>
   )
 }

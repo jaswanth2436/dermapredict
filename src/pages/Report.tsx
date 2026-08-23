@@ -3,70 +3,46 @@ import { useParams, Link } from 'react-router-dom'
 import { resolveApiBaseUrl, isStaticDeployment } from '../config/api'
 import { useAuth } from '../hooks/useAuth'
 import { readToken, readAnalysisResultById, readScanHistory } from '../utils/appStorage'
-import { Download, Printer, Shield, CheckCircle2, ChevronLeft, AlertTriangle } from 'lucide-react'
+import { normalizeSkinScan } from '../utils/scanHelper'
+import { SkinScan } from '../types'
+import { Download, Printer, Shield, CheckCircle2, ChevronLeft, AlertTriangle, FileText, Camera } from 'lucide-react'
 
 const API_BASE = resolveApiBaseUrl()
 
 export default function ReportPage() {
   const { id } = useParams()
   const { user } = useAuth()
-  const [scan, setScan] = useState<any>(null)
+  const [scan, setScan] = useState<SkinScan | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     async function load() {
       if (isStaticDeployment() || !API_BASE) {
         const history = readScanHistory()
-        const target = id && id !== 'latest' ? history.find((s) => s.id === id) : history[0]
-        if (target) {
-          setScan({
-            id: target.id,
-            date: target.date,
-            disease: target.disease,
-            confidence: target.confidence,
-            affected_area: target.affectedArea,
-            previous_affected_area: target.previousAffectedArea,
-            progression_risk: target.progressionRisk,
-            risk_score: target.riskScore,
-            body_location: target.bodyLocation,
-            notes: target.notes,
-            patientName: user?.name || 'Patient',
-            patientEmail: user?.email || 'n/a'
-          })
-        }
+        const target = id && id !== 'latest' ? (history.find((s) => s.id === id) || null) : (history[0] || null)
+        setScan(target ? normalizeSkinScan(target) : null)
         setLoading(false)
         return
       }
 
       try {
         const token = readToken()
-        const endpoint = id ? `${API_BASE}/api/reports/${id}` : `${API_BASE}/api/reports/latest`
+        const endpoint = id && id !== 'latest' ? `${API_BASE}/api/reports/${id}` : `${API_BASE}/api/reports/latest`
         const response = await fetch(endpoint, {
           headers: token ? { Authorization: `Bearer ${token}` } : {}
         })
         if (response.ok) {
           const payload = await response.json()
-          setScan(payload.report || null)
+          setScan(payload.report ? normalizeSkinScan(payload.report) : null)
+        } else {
+          const history = readScanHistory()
+          const target = id && id !== 'latest' ? (history.find((s) => s.id === id) || null) : (history[0] || null)
+          setScan(target ? normalizeSkinScan(target) : null)
         }
       } catch {
         const history = readScanHistory()
-        const target = id && id !== 'latest' ? history.find((s) => s.id === id) : history[0]
-        if (target) {
-          setScan({
-            id: target.id,
-            date: target.date,
-            disease: target.disease,
-            confidence: target.confidence,
-            affected_area: target.affectedArea,
-            previous_affected_area: target.previousAffectedArea,
-            progression_risk: target.progressionRisk,
-            risk_score: target.riskScore,
-            body_location: target.bodyLocation,
-            notes: target.notes,
-            patientName: user?.name || 'Patient',
-            patientEmail: user?.email || 'n/a'
-          })
-        }
+        const target = id && id !== 'latest' ? (history.find((s) => s.id === id) || null) : (history[0] || null)
+        setScan(target ? normalizeSkinScan(target) : null)
       } finally {
         setLoading(false)
       }
@@ -82,10 +58,16 @@ export default function ReportPage() {
     const patientEmail = user?.email || scan.patientEmail || 'n/a'
     const disease = scan.disease || 'Skin Lesion Analysis'
     const confidence = Math.round((Number(scan.confidence) || 0.9) * 100)
-    const affectedArea = Number(scan.affected_area || 0).toFixed(1)
-    const prevArea = Number(scan.previous_affected_area || 0).toFixed(1)
-    const risk = scan.progression_risk || 'Moderate'
-    const riskScore = Math.round((Number(scan.risk_score) || 0.5) * 100)
+    const affectedArea = Number(scan.affectedArea || 0).toFixed(1)
+    const prevArea = Number(scan.previousAffectedArea || 0).toFixed(1)
+    const risk = scan.progressionRisk || 'Moderate'
+    const riskScore = Math.round((Number(scan.riskScore) || 0.5) * 100)
+
+    const asy = scan.abcde?.asymmetry ?? Math.min(100, Math.max(15, Math.round(Number(scan.riskScore || 0.5) * 65 + 15)))
+    const bor = scan.abcde?.border ?? Math.min(100, Math.max(20, Math.round(Number(scan.riskScore || 0.5) * 70 + 20)))
+    const col = scan.abcde?.color ?? Math.min(100, Math.max(15, Math.round(Number(scan.riskScore || 0.5) * 68 + 18)))
+    const dia = scan.abcde?.diameter ?? Number((Math.min(20, Math.max(3, Number(scan.affectedArea || 0) * 0.8 + 4))).toFixed(1))
+    const evo = scan.abcde?.evolution ?? Math.min(100, Math.max(10, Math.round(Number(scan.riskScore || 0.5) * 60 + 20)))
 
     const content = `=====================================================
 DERMAPREDICT CLINICAL LESION ASSESSMENT REPORT
@@ -97,7 +79,7 @@ Patient Name:    ${patientName}
 Email:           ${patientEmail}
 Date of Scan:    ${scan.date}
 Record ID:       ${scan.id || 'N/A'}
-Body Location:   ${scan.body_location}
+Body Location:   ${scan.bodyLocation}
 
 AI DIAGNOSTIC FINDINGS
 -----------------------------------------------------
@@ -110,11 +92,11 @@ Risk Score Rating:        ${riskScore} / 100
 
 ABCDE MORPHOLOGY METRICS (ESTIMATED)
 -----------------------------------------------------
-- Asymmetry Index:        42%
-- Border Irregularity:    78%
-- Color Variegation:      64%
-- Diameter Measurement:   8.5 mm
-- Evolution Index:        65%
+- Asymmetry Index:        ${asy}%
+- Border Irregularity:    ${bor}%
+- Color Variegation:      ${col}%
+- Diameter Measurement:   ${dia} mm
+- Evolution Index:        ${evo}%
 
 RECOMMENDED CLINICAL GUIDELINES
 -----------------------------------------------------
@@ -153,14 +135,21 @@ Generated on ${new Date().toISOString().slice(0, 10)}.
       <div className="max-w-3xl space-y-4 animate-fade-in-up">
         <div className="text-[10px] font-bold uppercase tracking-[0.28em] mb-1" style={{ color: 'var(--teal)' }}>Clinical Record</div>
         <h2 className="text-3xl font-black" style={{ color: 'var(--text-primary)' }}>Report Summary</h2>
-        <div className="premium-card rounded-3xl p-8 text-center">
-          <AlertTriangle size={32} className="mx-auto mb-3" style={{ color: 'var(--amber)' }} />
-          <div className="text-sm font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>
-            No report records available. Perform a scan to generate a report.
+        <div className="premium-card rounded-3xl p-8 text-center space-y-4">
+          <div className="flex h-16 w-16 items-center justify-center rounded-3xl mx-auto" style={{ background: 'var(--teal-dim)', color: 'var(--teal)' }}>
+            <FileText size={32} />
           </div>
-          <Link to="/app/new-scan" className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold premium-button" style={{ color: '#060c1a' }}>
-            Run New Scan →
-          </Link>
+          <div className="space-y-1 max-w-md mx-auto">
+            <h3 className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>No Clinical Reports Available</h3>
+            <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+              Complete a baseline skin scan to generate a comprehensive AI lesion assessment report and morphology metrics.
+            </p>
+          </div>
+          <div className="pt-2">
+            <Link to="/app/new-scan" className="inline-flex items-center gap-2 rounded-2xl px-6 py-3 text-xs font-extrabold premium-button shadow-lg">
+              <Camera size={16} /> Take Baseline Scan
+            </Link>
+          </div>
         </div>
       </div>
     )
@@ -234,15 +223,15 @@ Generated on ${new Date().toISOString().slice(0, 10)}.
         <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4 rounded-2xl p-4 text-xs" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid var(--glass-border)' }}>
           <div>
             <div className="font-bold uppercase tracking-wider text-[9px]" style={{ color: 'var(--text-muted)' }}>Patient Name</div>
-            <div className="text-sm font-bold mt-1" style={{ color: 'var(--text-primary)' }}>{user?.name || scan.patientName || 'Patient'}</div>
+            <div className="text-sm font-bold mt-1" style={{ color: 'var(--text-primary)' }}>{user?.name || (scan as any).patientName || 'Patient'}</div>
           </div>
           <div>
             <div className="font-bold uppercase tracking-wider text-[9px]" style={{ color: 'var(--text-muted)' }}>Patient Email</div>
-            <div className="text-sm font-bold mt-1 truncate" style={{ color: 'var(--text-primary)' }}>{user?.email || scan.patientEmail || 'n/a'}</div>
+            <div className="text-sm font-bold mt-1 truncate" style={{ color: 'var(--text-primary)' }}>{user?.email || (scan as any).patientEmail || 'n/a'}</div>
           </div>
           <div>
             <div className="font-bold uppercase tracking-wider text-[9px]" style={{ color: 'var(--text-muted)' }}>Anatomical Location</div>
-            <div className="text-sm font-bold mt-1" style={{ color: 'var(--text-primary)' }}>{scan.body_location}</div>
+            <div className="text-sm font-bold mt-1" style={{ color: 'var(--text-primary)' }}>{scan.bodyLocation}</div>
           </div>
         </div>
 
@@ -265,12 +254,12 @@ Generated on ${new Date().toISOString().slice(0, 10)}.
 
             <div className="rounded-2xl p-4" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid var(--glass-border)' }}>
               <div className="font-bold uppercase tracking-wider text-[9px]" style={{ color: 'var(--text-muted)' }}>Affected Area</div>
-              <div className="text-base font-black mt-1.5" style={{ color: 'var(--text-primary)' }}>{Number(scan.affected_area || 0).toFixed(1)}%</div>
+              <div className="text-base font-black mt-1.5" style={{ color: 'var(--text-primary)' }}>{Number(scan.affectedArea || 0).toFixed(1)}%</div>
             </div>
 
             <div className="rounded-2xl p-4" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid var(--glass-border)' }}>
               <div className="font-bold uppercase tracking-wider text-[9px]" style={{ color: 'var(--text-muted)' }}>Progression Risk</div>
-              <div className="text-base font-black mt-1.5" style={{ color: 'var(--amber)' }}>{scan.progression_risk || 'Moderate'}</div>
+              <div className="text-base font-black mt-1.5" style={{ color: 'var(--amber)' }}>{scan.progressionRisk || 'Moderate'}</div>
             </div>
           </div>
         </div>

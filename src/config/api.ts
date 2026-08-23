@@ -1,7 +1,19 @@
 export function isStaticDeployment(): boolean {
   if (typeof window === 'undefined') return false
   const host = window.location.hostname
-  return host.endsWith('.github.io') || host.endsWith('.netlify.app') || host.endsWith('.vercel.app')
+
+  // Static/CDN deployments
+  if (host.endsWith('.github.io') || host.endsWith('.netlify.app') || host.endsWith('.vercel.app')) {
+    return true
+  }
+
+  // Capacitor native Android/iOS — no backend server available on the device
+  const isCapacitorNative = Boolean(
+    (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.()
+  )
+  if (isCapacitorNative) return true
+
+  return false
 }
 
 export function resolveApiBaseUrl(): string {

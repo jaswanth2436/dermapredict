@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { analyzeSkinImage } from '../services/aiService'
-import { readScanDraft, readScanHistory, writeAnalysisResult, writeScanHistory } from '../utils/appStorage'
+import { readScanDraft, readScanHistory, writeAnalysisResult, writeScanHistory, readNotifications, writeNotifications } from '../utils/appStorage'
+import { normalizeSkinScan } from '../utils/scanHelper'
 import { CheckCircle2, Loader2, Zap, Brain, Microscope, BarChart3, GitCompare, TrendingUp } from 'lucide-react'
 
 const STEPS = [
@@ -32,21 +33,19 @@ export default function Analysis() {
         await new Promise((r) => setTimeout(r, 650))
       }
 
-      const stateObj = location.state as any
-      const uploadedFile = stateObj?.file
-
-      const result = await analyzeSkinImage(uploadedFile || 'mock', {
+      const result = await analyzeSkinImage(uploadedFile || scanDraft.image || 'mock', {
         bodyLocation: scanDraft.location,
         notes: scanDraft.notes
       })
 
       const storedScan = (result as any).storedScan
+      const userImage = scanDraft.image || (uploadedFile instanceof File ? URL.createObjectURL(uploadedFile) : null) || storedScan?.image_url || '/assets/sample4.jpg'
 
-      const scan = {
-        id: storedScan?.id || scanDraft.id,
+      const rawScan = {
+        id: storedScan?.id || scanDraft.id || `scan-${Date.now()}`,
         date: new Date().toISOString().slice(0, 10),
         bodyLocation: scanDraft.location || result.bodyLocation || 'Arm',
-        imageUrl: storedScan?.image_url || 'assets/sample4.jpg',
+        imageUrl: userImage,
         disease: result.disease,
         confidence: result.confidence,
         affectedArea: result.affectedArea,
@@ -63,10 +62,28 @@ export default function Analysis() {
         recommendations: result.recommendations
       }
 
+      const scan = normalizeSkinScan(rawScan)
       const history = readScanHistory()
       const existing = history.filter((e: any) => e.id !== scan.id)
       writeScanHistory([scan, ...existing])
       writeAnalysisResult(scan.id, result)
+
+      // Add user notification for completed scan
+      try {
+        const notifs = readNotifications()
+        const newNotif = {
+          id: Date.now(),
+          title: `📸 New Scan: ${scan.disease}`,
+          detail: `Photographic scan for ${scan.bodyLocation} recorded with ${Math.round((Number(scan.confidence) || 0.9) * 100)}% confidence and ${scan.affectedArea}% surface coverage.`,
+          level: scan.progressionRisk === 'High' || scan.progressionRisk === 'Urgent' ? ('warning' as const) : ('success' as const),
+          time: 'Just now',
+          read: false
+        }
+        writeNotifications([newNotif, ...notifs])
+      } catch {
+        // ignore notification write error
+      }
+
       nav(`/app/result/${scan.id}`)
     }
 

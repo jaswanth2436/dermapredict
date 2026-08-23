@@ -2,12 +2,14 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { resolveApiBaseUrl, isStaticDeployment } from '../config/api'
 import { readToken, readScanHistory } from '../utils/appStorage'
-import { ArrowUpRight, ArrowDownRight, Activity, Calendar, ArrowRight, Camera, GitCompare } from 'lucide-react'
+import { normalizeSkinScan } from '../utils/scanHelper'
+import { SkinScan } from '../types'
+import { ArrowUpRight, ArrowDownRight, Activity, Calendar, ArrowRight, Camera, GitCompare, Sparkles } from 'lucide-react'
 
 const API_BASE = resolveApiBaseUrl()
 
 export default function Compare() {
-  const [scans, setScans] = useState<any[]>([])
+  const [scans, setScans] = useState<SkinScan[]>([])
   const [loading, setLoading] = useState(true)
   const [a, setA] = useState('')
   const [b, setB] = useState('')
@@ -16,11 +18,7 @@ export default function Compare() {
     async function load() {
       if (isStaticDeployment() || !API_BASE) {
         const cached = readScanHistory()
-        const list = cached.map((c) => ({
-          id: c.id, date: c.date, disease: c.disease, body_location: c.bodyLocation,
-          affected_area: c.affectedArea, image_url: c.imageUrl,
-          progression_risk: c.progressionRisk, risk_score: c.riskScore
-        }))
+        const list = cached.map(normalizeSkinScan)
         setScans(list)
         if (list.length > 0) {
           setA(list[list.length > 1 ? list.length - 2 : 0]?.id)
@@ -36,19 +34,14 @@ export default function Compare() {
           headers: token ? { Authorization: `Bearer ${token}` } : {}
         })
 
-        let list: any[] = []
+        let list: SkinScan[] = []
         if (response.ok) {
           const payload = await response.json()
-          list = payload.scans || []
-        }
-
-        if (list.length === 0) {
+          const raw = Array.isArray(payload.scans) ? payload.scans : []
+          list = raw.map(normalizeSkinScan)
+        } else {
           const cached = readScanHistory()
-          list = cached.map((c) => ({
-            id: c.id, date: c.date, disease: c.disease, body_location: c.bodyLocation,
-            affected_area: c.affectedArea, image_url: c.imageUrl,
-            progression_risk: c.progressionRisk, risk_score: c.riskScore
-          }))
+          list = cached.map(normalizeSkinScan)
         }
 
         setScans(list)
@@ -58,11 +51,7 @@ export default function Compare() {
         }
       } catch {
         const cached = readScanHistory()
-        const list = cached.map((c) => ({
-          id: c.id, date: c.date, disease: c.disease, body_location: c.bodyLocation,
-          affected_area: c.affectedArea, image_url: c.imageUrl,
-          progression_risk: c.progressionRisk, risk_score: c.riskScore
-        }))
+        const list = cached.map(normalizeSkinScan)
         setScans(list)
         if (list.length > 0) {
           setA(list[0]?.id)
@@ -81,11 +70,12 @@ export default function Compare() {
   if (loading) {
     return (
       <div className="max-w-4xl flex items-center justify-center min-h-[40vh]">
-        <div className="text-sm animate-pulse" style={{ color: 'var(--text-muted)' }}>Loading scan history...</div>
+        <div className="text-sm animate-pulse" style={{ color: 'var(--text-muted)' }}>Loading comparison metrics...</div>
       </div>
     )
   }
 
+  // Zero Scans View
   if (!scans.length || !sA || !sB) {
     return (
       <div className="max-w-3xl space-y-4 animate-fade-in-up">
@@ -93,31 +83,87 @@ export default function Compare() {
           Longitudinal Analysis
         </div>
         <h2 className="text-3xl font-black" style={{ color: 'var(--text-primary)' }}>Compare Scans</h2>
-        <div className="premium-card rounded-3xl p-8 text-center">
-          <GitCompare size={32} className="mx-auto mb-3" style={{ color: 'var(--text-muted)' }} />
-          <div className="text-sm font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>
-            No scan history available
-          </div>
-          <div className="text-xs mb-4" style={{ color: 'var(--text-muted)' }}>
-            Perform at least two scans to compare progression.
-          </div>
-          <Link
-            to="/app/new-scan"
-            className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold premium-button"
-            style={{ color: '#060c1a' }}
+        <div className="premium-card rounded-3xl p-8 md:p-12 text-center space-y-4">
+          <div
+            className="flex h-16 w-16 items-center justify-center rounded-3xl mx-auto"
+            style={{ background: 'var(--teal-dim)', color: 'var(--teal)' }}
           >
-            <Camera size={16} /> Start First Scan
-          </Link>
+            <GitCompare size={32} />
+          </div>
+          <div className="space-y-1 max-w-md mx-auto">
+            <h3 className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>
+              No Scans Available for Comparison
+            </h3>
+            <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+              Side-by-side progression analysis compares historical baseline imagery against follow-up checkups. Start by taking your first baseline scan.
+            </p>
+          </div>
+          <div className="pt-2">
+            <Link
+              to="/app/new-scan"
+              className="inline-flex items-center gap-2 rounded-2xl px-6 py-3 text-xs font-extrabold premium-button shadow-lg"
+            >
+              <Camera size={16} /> Take Baseline Scan
+            </Link>
+          </div>
         </div>
       </div>
     )
   }
 
-  const beforeArea = Number(sA.affected_area || 0)
-  const afterArea = Number(sB.affected_area || 0)
+  // Single Scan View (needs 1 more for comparison)
+  if (scans.length === 1) {
+    return (
+      <div className="max-w-4xl space-y-6 pb-24 md:pb-0 animate-fade-in-up">
+        <div>
+          <div className="text-[10px] font-bold uppercase tracking-[0.28em] mb-1" style={{ color: 'var(--teal)' }}>
+            Longitudinal Tracking
+          </div>
+          <h1 className="text-3xl font-black" style={{ color: 'var(--text-primary)' }}>
+            Side-by-Side Comparison
+          </h1>
+        </div>
+
+        <div className="premium-card rounded-3xl p-8 text-center space-y-4">
+          <div
+            className="flex h-14 w-14 items-center justify-center rounded-2xl mx-auto"
+            style={{ background: 'var(--violet-dim)', color: 'var(--violet)' }}
+          >
+            <GitCompare size={28} />
+          </div>
+          <div className="max-w-md mx-auto space-y-1">
+            <h3 className="text-base font-bold" style={{ color: 'var(--text-primary)' }}>
+              1 Baseline Scan Recorded
+            </h3>
+            <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+              You have 1 baseline scan on file ({sA.disease || 'Lesion'}, {sA.date}). Record a second follow-up scan to calculate surface delta % and generate progression overlays.
+            </p>
+          </div>
+          <div className="pt-2 flex justify-center gap-3">
+            <Link
+              to="/app/new-scan"
+              className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold premium-button"
+            >
+              <Camera size={14} /> Record Follow-Up Scan
+            </Link>
+            <Link
+              to={`/app/result/${sA.id}`}
+              className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold"
+              style={{ background: 'var(--bg-subtle)', border: '1px solid var(--glass-border)', color: 'var(--text-secondary)' }}
+            >
+              View Baseline Result
+            </Link>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  const beforeArea = Number(sA.affectedArea || 0)
+  const afterArea = Number(sB.affectedArea || 0)
   const change = afterArea - beforeArea
-  const beforeRisk = Number(sA.risk_score || 0.5)
-  const afterRisk = Number(sB.risk_score || 0.5)
+  const beforeRisk = Number(sA.riskScore || 0.5)
+  const afterRisk = Number(sB.riskScore || 0.5)
   const riskDelta = Number(((afterRisk - beforeRisk) * 100).toFixed(1))
 
   const selectStyle = {
@@ -149,162 +195,147 @@ export default function Compare() {
         {/* Scan A — Baseline */}
         <div className="premium-card rounded-3xl p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
-              Baseline Scan (Before)
+            <span className="text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full"
+              style={{ background: 'var(--teal-dim)', border: '1px solid var(--teal)', color: 'var(--teal)' }}>
+              Scan A (Baseline)
             </span>
-            <span
-              className="rounded-full px-2.5 py-1 text-[10px] font-bold"
-              style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid var(--glass-border)', color: 'var(--text-secondary)' }}
-            >
-              {sA.date}
-            </span>
+            <div className="text-xs flex items-center gap-1 font-semibold" style={{ color: 'var(--text-muted)' }}>
+              <Calendar size={12} /> {sA.date}
+            </div>
           </div>
 
-          <select value={a} onChange={(e) => setA(e.target.value)} style={selectStyle}>
+          <select
+            value={a}
+            onChange={(e) => setA(e.target.value)}
+            style={selectStyle}
+          >
             {scans.map((s) => (
-              <option key={s.id} value={s.id} style={{ background: '#0b1528', color: '#e8f0fe' }}>
-                {s.date} — {s.disease} ({s.body_location})
+              <option key={s.id} value={s.id} style={{ background: '#0b1528', color: '#e2e8f0' }}>
+                {s.date} — {s.disease} ({s.bodyLocation})
               </option>
             ))}
           </select>
 
-          <div className="overflow-hidden rounded-2xl h-56 relative" style={{ background: '#0a1020' }}>
-            <img src={sA.image_url || '/assets/sample4.jpg'} alt="Baseline scan" className="h-full w-full object-cover" />
-            <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.6), transparent 60%)' }} />
-            <div className="absolute top-3 left-3 rounded-full px-2.5 py-1 text-[11px] font-bold"
-              style={{ background: 'rgba(0,0,0,0.65)', color: '#e8f0fe', backdropFilter: 'blur(8px)' }}>
-              {sA.disease}
+          {/* Lesion visual */}
+          <div className="relative aspect-video rounded-2xl overflow-hidden"
+            style={{ background: 'var(--bg-subtle)', border: '1px solid var(--glass-border)' }}>
+            <img
+              src={sA.imageUrl || '/assets/sample4.jpg'}
+              alt={sA.disease}
+              className="w-full h-full object-cover"
+              onError={(e) => {
+                (e.target as HTMLImageElement).src = '/assets/sample4.jpg'
+              }}
+            />
+            <div className="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[10px] font-bold backdrop-blur-md"
+              style={{ background: 'rgba(0,0,0,0.6)', color: '#fff' }}>
+              {sA.bodyLocation}
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-2xl p-3.5" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid var(--glass-border)' }}>
-              <div className="text-[9px] font-bold uppercase tracking-wider mb-1" style={{ color: 'var(--text-muted)' }}>Affected Area</div>
-              <div className="text-xl font-black" style={{ color: 'var(--teal)' }}>{beforeArea.toFixed(1)}%</div>
+          <div className="grid grid-cols-3 gap-2 text-center">
+            <div className="p-2.5 rounded-xl" style={{ background: 'var(--bg-subtle)' }}>
+              <div className="text-[10px] font-bold uppercase" style={{ color: 'var(--text-muted)' }}>Area</div>
+              <div className="text-base font-black" style={{ color: 'var(--teal)' }}>{sA.affectedArea.toFixed(1)}%</div>
             </div>
-            <div className="rounded-2xl p-3.5" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid var(--glass-border)' }}>
-              <div className="text-[9px] font-bold uppercase tracking-wider mb-1" style={{ color: 'var(--text-muted)' }}>Risk Level</div>
-              <div className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>{sA.progression_risk || 'Moderate'}</div>
+            <div className="p-2.5 rounded-xl" style={{ background: 'var(--bg-subtle)' }}>
+              <div className="text-[10px] font-bold uppercase" style={{ color: 'var(--text-muted)' }}>Condition</div>
+              <div className="text-xs font-bold truncate mt-0.5" style={{ color: 'var(--text-primary)' }}>{sA.disease?.split(' ')[0]}</div>
+            </div>
+            <div className="p-2.5 rounded-xl" style={{ background: 'var(--bg-subtle)' }}>
+              <div className="text-[10px] font-bold uppercase" style={{ color: 'var(--text-muted)' }}>Risk</div>
+              <div className="text-xs font-bold mt-0.5" style={{ color: 'var(--violet)' }}>{sA.progressionRisk}</div>
             </div>
           </div>
         </div>
 
-        {/* Scan B — Current */}
+        {/* Scan B — Follow-Up */}
         <div className="premium-card rounded-3xl p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
-              Follow-up Scan (After)
+            <span className="text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full"
+              style={{ background: 'var(--violet-dim)', border: '1px solid var(--violet)', color: 'var(--violet)' }}>
+              Scan B (Follow-Up)
             </span>
-            <span
-              className="rounded-full px-2.5 py-1 text-[10px] font-bold"
-              style={{ background: 'rgba(0,229,204,0.12)', border: '1px solid rgba(0,229,204,0.3)', color: 'var(--teal)' }}
-            >
-              {sB.date}
-            </span>
+            <div className="text-xs flex items-center gap-1 font-semibold" style={{ color: 'var(--text-muted)' }}>
+              <Calendar size={12} /> {sB.date}
+            </div>
           </div>
 
-          <select value={b} onChange={(e) => setB(e.target.value)} style={selectStyle}>
+          <select
+            value={b}
+            onChange={(e) => setB(e.target.value)}
+            style={selectStyle}
+          >
             {scans.map((s) => (
-              <option key={s.id} value={s.id} style={{ background: '#0b1528', color: '#e8f0fe' }}>
-                {s.date} — {s.disease} ({s.body_location})
+              <option key={s.id} value={s.id} style={{ background: '#0b1528', color: '#e2e8f0' }}>
+                {s.date} — {s.disease} ({s.bodyLocation})
               </option>
             ))}
           </select>
 
-          <div className="overflow-hidden rounded-2xl h-56 relative" style={{ background: '#0a1020' }}>
-            <img src={sB.image_url || '/assets/sample4.jpg'} alt="Follow-up scan" className="h-full w-full object-cover" />
-            <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.6), transparent 60%)' }} />
-            <div className="absolute top-3 left-3 rounded-full px-2.5 py-1 text-[11px] font-bold"
-              style={{ background: 'rgba(0,229,204,0.3)', color: '#00e5cc', backdropFilter: 'blur(8px)' }}>
-              {sB.disease}
+          {/* Lesion visual */}
+          <div className="relative aspect-video rounded-2xl overflow-hidden"
+            style={{ background: 'var(--bg-subtle)', border: '1px solid var(--glass-border)' }}>
+            <img
+              src={sB.imageUrl || '/assets/sample4.jpg'}
+              alt={sB.disease}
+              className="w-full h-full object-cover"
+              onError={(e) => {
+                (e.target as HTMLImageElement).src = '/assets/sample4.jpg'
+              }}
+            />
+            <div className="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[10px] font-bold backdrop-blur-md"
+              style={{ background: 'rgba(0,0,0,0.6)', color: '#fff' }}>
+              {sB.bodyLocation}
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-2xl p-3.5" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid var(--glass-border)' }}>
-              <div className="text-[9px] font-bold uppercase tracking-wider mb-1" style={{ color: 'var(--text-muted)' }}>Affected Area</div>
-              <div className="text-xl font-black" style={{ color: 'var(--teal)' }}>{afterArea.toFixed(1)}%</div>
+          <div className="grid grid-cols-3 gap-2 text-center">
+            <div className="p-2.5 rounded-xl" style={{ background: 'var(--bg-subtle)' }}>
+              <div className="text-[10px] font-bold uppercase" style={{ color: 'var(--text-muted)' }}>Area</div>
+              <div className="text-base font-black" style={{ color: 'var(--violet)' }}>{sB.affectedArea.toFixed(1)}%</div>
             </div>
-            <div className="rounded-2xl p-3.5" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid var(--glass-border)' }}>
-              <div className="text-[9px] font-bold uppercase tracking-wider mb-1" style={{ color: 'var(--text-muted)' }}>Risk Level</div>
-              <div className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>{sB.progression_risk || 'Moderate'}</div>
+            <div className="p-2.5 rounded-xl" style={{ background: 'var(--bg-subtle)' }}>
+              <div className="text-[10px] font-bold uppercase" style={{ color: 'var(--text-muted)' }}>Condition</div>
+              <div className="text-xs font-bold truncate mt-0.5" style={{ color: 'var(--text-primary)' }}>{sB.disease?.split(' ')[0]}</div>
+            </div>
+            <div className="p-2.5 rounded-xl" style={{ background: 'var(--bg-subtle)' }}>
+              <div className="text-[10px] font-bold uppercase" style={{ color: 'var(--text-muted)' }}>Risk</div>
+              <div className="text-xs font-bold mt-0.5" style={{ color: 'var(--violet)' }}>{sB.progressionRisk}</div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Delta Summary */}
-      <div className="premium-card rounded-3xl p-6 space-y-4">
-        <h3 className="text-base font-bold flex items-center gap-2" style={{ color: 'var(--text-primary)' }}>
-          <Activity size={18} style={{ color: 'var(--teal)' }} />
-          Longitudinal Progression Summary
-        </h3>
-
-        <div className="grid md:grid-cols-3 gap-4">
-          {/* Time Window */}
-          <div className="rounded-2xl p-4" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid var(--glass-border)' }}>
-            <div className="text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5 mb-2" style={{ color: 'var(--text-muted)' }}>
-              <Calendar size={12} /> Time Window
-            </div>
-            <div className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
-              {sA.date} <ArrowRight size={12} className="inline mx-1" style={{ color: 'var(--text-muted)' }} /> {sB.date}
-            </div>
+      {/* Delta Metrics Banner */}
+      <div className="premium-card rounded-3xl p-6 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div className="space-y-1 text-center md:text-left">
+          <div className="text-[10px] font-bold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+            Surface Area Progression Delta
           </div>
-
-          {/* Area Change */}
-          <div className="rounded-2xl p-4" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid var(--glass-border)' }}>
-            <div className="text-[10px] font-bold uppercase tracking-wider mb-2" style={{ color: 'var(--text-muted)' }}>Area Change</div>
-            <div className="text-base font-black flex items-center gap-1">
-              {change > 0 ? (
-                <span style={{ color: 'var(--amber)' }} className="flex items-center">+{change.toFixed(1)}% <ArrowUpRight size={16} /></span>
-              ) : change < 0 ? (
-                <span style={{ color: 'var(--emerald)' }} className="flex items-center">{change.toFixed(1)}% <ArrowDownRight size={16} /></span>
-              ) : (
-                <span style={{ color: 'var(--text-secondary)' }}>Stable (0.0%)</span>
-              )}
-            </div>
+          <div className="text-2xl font-black flex items-center justify-center md:justify-start gap-2"
+            style={{ color: change > 0 ? 'var(--rose)' : 'var(--emerald)' }}>
+            {change > 0 ? <ArrowUpRight size={24} /> : <ArrowDownRight size={24} />}
+            {change > 0 ? `+${change.toFixed(1)}% Expansion` : `${change.toFixed(1)}% Reduction`}
           </div>
-
-          {/* Risk Delta */}
-          <div className="rounded-2xl p-4" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid var(--glass-border)' }}>
-            <div className="text-[10px] font-bold uppercase tracking-wider mb-2" style={{ color: 'var(--text-muted)' }}>Risk Score Shift</div>
-            <div className="text-base font-black flex items-center gap-1">
-              {riskDelta > 0 ? (
-                <span style={{ color: 'var(--amber)' }} className="flex items-center">+{riskDelta} pts <ArrowUpRight size={16} /></span>
-              ) : riskDelta < 0 ? (
-                <span style={{ color: 'var(--emerald)' }} className="flex items-center">{riskDelta} pts <ArrowDownRight size={16} /></span>
-              ) : (
-                <span style={{ color: 'var(--text-secondary)' }}>Stable</span>
-              )}
-            </div>
+          <div className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+            Timeline span: {sA.date} → {sB.date}
           </div>
         </div>
 
-        <div
-          className="rounded-2xl p-4 text-xs leading-relaxed"
-          style={{ background: 'rgba(0,229,204,0.06)', border: '1px solid rgba(0,229,204,0.15)' }}
-        >
-          <span className="font-bold" style={{ color: 'var(--teal)' }}>Clinical Insight: </span>
-          <span style={{ color: 'var(--text-muted)' }}>
-            {change > 0
-              ? 'The overall lesion surface area has expanded across the monitored timeline. Continue scheduled reviews and consider dermatologist consultation.'
-              : change < 0
-              ? 'Lesion surface area demonstrates positive regression and stability over the monitoring interval. Keep up your care routine!'
-              : 'Lesion boundary parameters remain stable with no acute change detected.'}
-          </span>
-        </div>
-
-        {/* Navigation links */}
-        <div className="flex gap-3 flex-wrap pt-1">
-          <Link to={`/app/result/${sA.id}`}
-            className="rounded-xl px-4 py-2 text-xs font-bold"
-            style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid var(--glass-border)', color: 'var(--text-secondary)' }}>
-            View Baseline Result →
+        <div className="flex gap-3">
+          <Link
+            to={`/app/lesion/${sB.id}`}
+            className="rounded-2xl px-5 py-3 text-xs font-bold transition-all"
+            style={{ background: 'var(--violet-dim)', border: '1px solid var(--violet)', color: 'var(--violet)' }}
+          >
+            Open Lesion Overlay
           </Link>
-          <Link to={`/app/result/${sB.id}`}
-            className="rounded-xl px-4 py-2 text-xs font-bold"
-            style={{ background: 'rgba(0,229,204,0.1)', border: '1px solid rgba(0,229,204,0.25)', color: 'var(--teal)' }}>
-            View Latest Result →
+          <Link
+            to={`/app/report/${sB.id}`}
+            className="rounded-2xl px-5 py-3 text-xs font-bold premium-button shadow-lg"
+          >
+            Generate Report
           </Link>
         </div>
       </div>

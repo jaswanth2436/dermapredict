@@ -45,6 +45,27 @@ function simpleHash(str: string) {
   return (h >>> 0).toString(16)
 }
 
+// Seed the demo account on first load so auto-fill always works
+function seedDemoAccount() {
+  const accounts = readLocalAccounts()
+  const demoEmail = 'demo@derma.ai'
+  if (!accounts[demoEmail]) {
+    accounts[demoEmail] = {
+      user: {
+        id: 'demo-user-001',
+        name: 'Demo User',
+        email: demoEmail,
+        dob: '1990-01-01',
+        gender: 'Prefer not to say',
+        created_at: new Date().toISOString(),
+        createdAt: new Date().toISOString(),
+      },
+      passwordHash: simpleHash('demopass123'),
+    }
+    writeLocalAccounts(accounts)
+  }
+}
+
 async function localLogin(email: string, password: string, remember: boolean): Promise<AuthUser> {
   const accounts = readLocalAccounts()
   const entry = accounts[email.trim().toLowerCase()]
@@ -108,6 +129,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const staticMode = isStaticDeployment()
 
   useEffect(() => {
+    // Always ensure the demo account exists for quick testing
+    seedDemoAccount()
+
     const persistedUser = readUser() as AuthUser | null
     const persistedToken = readToken() as string | null
 

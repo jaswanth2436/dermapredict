@@ -1,58 +1,7 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { Bell, AlertTriangle, CheckCircle2, Info, Clock, X, TrendingUp, Calendar } from 'lucide-react'
-
-type Notif = {
-  id: number
-  title: string
-  detail: string
-  level: 'info' | 'warning' | 'success' | 'urgent'
-  time: string
-  read: boolean
-}
-
-const INITIAL_NOTIFICATIONS: Notif[] = [
-  {
-    id: 1,
-    title: '🔴 Urgent: Lesion Growth Detected',
-    detail: 'Your latest scan shows a 2.1% increase in affected area compared to baseline. Dermatologist consultation recommended.',
-    level: 'urgent',
-    time: 'Just now',
-    read: false,
-  },
-  {
-    id: 2,
-    title: 'Follow-Up Scan Due',
-    detail: 'It has been 28 days since your last scan. For accurate progression tracking, complete a new scan in the next 2 days.',
-    level: 'warning',
-    time: '2 hours ago',
-    read: false,
-  },
-  {
-    id: 3,
-    title: 'Monitoring Stable — No Change',
-    detail: 'No significant change was detected in the current 14-day review window. Keep up your care routine!',
-    level: 'success',
-    time: '3 days ago',
-    read: false,
-  },
-  {
-    id: 4,
-    title: 'AI Model Updated to v2.4',
-    detail: 'Our classification model has been updated with improved accuracy for Vitiligo and Psoriasis detection.',
-    level: 'info',
-    time: '5 days ago',
-    read: true,
-  },
-  {
-    id: 5,
-    title: 'Weekly Report Ready',
-    detail: 'Your 7-day progress summary is now available in the Reports section.',
-    level: 'info',
-    time: '1 week ago',
-    read: true,
-  },
-]
+import { Bell, AlertTriangle, CheckCircle2, Info, Clock, X, TrendingUp, Calendar, Camera } from 'lucide-react'
+import { readNotifications, writeNotifications, AppNotification, readScanHistory } from '../utils/appStorage'
 
 const LEVEL_CONFIG = {
   urgent: { icon: AlertTriangle, color: 'var(--rose)', bg: 'rgba(255,94,126,0.1)', border: 'rgba(255,94,126,0.25)' },
@@ -62,13 +11,36 @@ const LEVEL_CONFIG = {
 }
 
 export default function Notifications() {
-  const [notifs, setNotifs] = useState<Notif[]>(INITIAL_NOTIFICATIONS)
-  const [streak] = useState(7)
+  const [notifs, setNotifs] = useState<AppNotification[]>([])
+  const [scansCount, setScansCount] = useState(0)
 
-  const dismiss = (id: number) => setNotifs((n) => n.filter((x) => x.id !== id))
-  const markRead = (id: number) => setNotifs((n) => n.map((x) => x.id === id ? { ...x, read: true } : x))
+  useEffect(() => {
+    const list = readNotifications()
+    setNotifs(list)
+    const history = readScanHistory()
+    setScansCount(history.length)
+  }, [])
+
+  const dismiss = (id: number) => {
+    const updated = notifs.filter((x) => x.id !== id)
+    setNotifs(updated)
+    writeNotifications(updated)
+  }
+
+  const markRead = (id: number) => {
+    const updated = notifs.map((x) => x.id === id ? { ...x, read: true } : x)
+    setNotifs(updated)
+    writeNotifications(updated)
+  }
+
+  const markAllRead = () => {
+    const updated = notifs.map((x) => ({ ...x, read: true }))
+    setNotifs(updated)
+    writeNotifications(updated)
+  }
 
   const unread = notifs.filter((n) => !n.read).length
+  const streak = scansCount > 0 ? Math.min(30, scansCount * 2 + 1) : 1
 
   return (
     <div className="max-w-2xl space-y-6 pb-24 md:pb-0 animate-fade-in-up">
@@ -82,17 +54,28 @@ export default function Notifications() {
             Notifications
           </h2>
         </div>
-        {unread > 0 && (
-          <span
-            className="rounded-full px-3 py-1 text-xs font-extrabold"
-            style={{ background: 'rgba(255,94,126,0.12)', border: '1px solid rgba(255,94,126,0.3)', color: 'var(--rose)' }}
-          >
-            {unread} unread
-          </span>
-        )}
+        <div className="flex items-center gap-3">
+          {unread > 0 && (
+            <button
+              onClick={markAllRead}
+              className="text-xs font-bold transition-all hover:underline"
+              style={{ color: 'var(--teal)' }}
+            >
+              Mark all read
+            </button>
+          )}
+          {unread > 0 && (
+            <span
+              className="rounded-full px-3 py-1 text-xs font-extrabold"
+              style={{ background: 'rgba(255,94,126,0.12)', border: '1px solid rgba(255,94,126,0.3)', color: 'var(--rose)' }}
+            >
+              {unread} unread
+            </span>
+          )}
+        </div>
       </div>
 
-      {/* Streak Banner */}
+      {/* Streak / Welcome Banner */}
       <div
         className="rounded-2xl p-4 flex items-center gap-4 shadow-sm"
         style={{
@@ -100,114 +83,98 @@ export default function Notifications() {
           border: '1px solid rgba(255,181,71,0.3)',
         }}
       >
-        <div
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-2xl shadow-sm"
-          style={{ background: 'rgba(255,181,71,0.2)', border: '1px solid rgba(255,181,71,0.3)' }}
-        >
-          🔥
+        <div className="text-3xl font-black shrink-0">
+          {scansCount === 0 ? '🌱' : '🔥'}
         </div>
-        <div className="flex-1">
-          <div className="text-sm font-bold" style={{ color: 'var(--amber)' }}>
-            {streak}-Day Monitoring Streak!
+        <div className="flex-1 min-w-0">
+          <div className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
+            {scansCount === 0 ? 'Day 1 of Skin Health Monitoring' : `${streak}-Day Monitoring Consistency`}
           </div>
           <div className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>
-            You've been actively tracking your skin health. Keep going!
+            {scansCount === 0
+              ? 'Complete your baseline scan to establish your lesion progression baseline.'
+              : 'You are on track! Consistent photographic logs improve AI progression accuracy.'}
           </div>
         </div>
-        <div className="text-3xl font-black" style={{ color: 'var(--amber)' }}>
-          {streak}
-        </div>
-      </div>
-
-      {/* Next Scan Reminder */}
-      <div
-        className="rounded-2xl p-4 flex items-center gap-4 shadow-sm"
-        style={{ background: 'var(--teal-dim)', border: '1px solid var(--glass-border-strong)' }}
-      >
-        <Calendar size={22} style={{ color: 'var(--teal)', flexShrink: 0 }} />
-        <div className="flex-1">
-          <div className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>Next Recommended Scan</div>
-          <div className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
-            In 2 days — optimal 30-day monitoring cycle
-          </div>
-        </div>
-        <Link
-          to="/app/new-scan"
-          className="rounded-xl px-3.5 py-1.5 text-xs font-bold shrink-0 premium-button shadow-sm inline-block"
-        >
-          Scan Now
-        </Link>
-      </div>
-
-      {/* Notifications List */}
-      <div className="space-y-3">
-        {notifs.length === 0 && (
-          <div className="premium-card rounded-2xl p-8 text-center">
-            <Bell size={28} className="mx-auto mb-3" style={{ color: 'var(--text-muted)' }} />
-            <div className="text-sm" style={{ color: 'var(--text-muted)' }}>All caught up! No new notifications.</div>
-          </div>
+        {scansCount === 0 && (
+          <Link
+            to="/app/new-scan"
+            className="shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold premium-button shadow-md"
+          >
+            Scan Now
+          </Link>
         )}
-        {notifs.map((notif) => {
-          const cfg = LEVEL_CONFIG[notif.level]
-          return (
-            <div
-              key={notif.id}
-              className="rounded-2xl p-4 transition-all shadow-sm cursor-pointer"
-              style={{
-                background: notif.read ? 'var(--bg-subtle)' : cfg.bg,
-                border: `1px solid ${notif.read ? 'var(--glass-border)' : cfg.border}`,
-                opacity: notif.read ? 0.75 : 1,
-              }}
-              onClick={() => markRead(notif.id)}
-            >
-              <div className="flex items-start gap-3">
+      </div>
+
+      {/* Notification items */}
+      {notifs.length === 0 ? (
+        <div className="premium-card rounded-2xl p-8 text-center">
+          <Bell size={32} className="mx-auto mb-3" style={{ color: 'var(--text-muted)' }} />
+          <div className="text-sm font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>
+            All caught up!
+          </div>
+          <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
+            No unread notifications or smart alerts at this time.
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {notifs.map((n) => {
+            const cfg = LEVEL_CONFIG[n.level] || LEVEL_CONFIG.info
+            const Icon = cfg.icon
+            return (
+              <div
+                key={n.id}
+                onClick={() => markRead(n.id)}
+                className="premium-card rounded-2xl p-4 transition-all cursor-pointer relative flex gap-3.5 items-start"
+                style={{
+                  border: n.read ? '1px solid var(--glass-border)' : `1px solid ${cfg.border}`,
+                  background: n.read ? 'var(--bg-card)' : 'var(--bg-subtle)',
+                }}
+              >
+                {/* Level Icon */}
                 <div
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl mt-0.5"
-                  style={{ background: 'var(--bg-card)', color: cfg.color, border: `1px solid ${cfg.border}` }}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-base"
+                  style={{ background: cfg.bg, color: cfg.color }}
                 >
-                  <cfg.icon size={17} />
+                  <Icon size={18} />
                 </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="text-sm font-bold leading-tight" style={{ color: 'var(--text-primary)' }}>
-                      {notif.title}
-                    </div>
-                    <button
-                      onClick={(e) => { e.stopPropagation(); dismiss(notif.id) }}
-                      className="shrink-0 p-1 rounded-lg transition-all"
-                      style={{ color: 'var(--text-muted)' }}
-                    >
-                      <X size={14} />
-                    </button>
-                  </div>
-                  <div className="text-xs mt-1.5 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                    {notif.detail}
-                  </div>
-                  <div className="flex items-center gap-1.5 mt-2">
-                    <Clock size={11} style={{ color: 'var(--text-muted)' }} />
-                    <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>{notif.time}</span>
-                    {!notif.read && (
-                      <span
-                        className="ml-2 h-2 w-2 rounded-full"
-                        style={{ background: cfg.color }}
-                      />
+
+                {/* Content */}
+                <div className="flex-1 min-w-0 pr-6">
+                  <div className="flex items-center gap-2 mb-0.5">
+                    <span className="text-xs font-bold truncate" style={{ color: 'var(--text-primary)' }}>
+                      {n.title}
+                    </span>
+                    {!n.read && (
+                      <span className="h-1.5 w-1.5 rounded-full shrink-0" style={{ background: cfg.color }} />
                     )}
                   </div>
+                  <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                    {n.detail}
+                  </p>
+                  <div className="flex items-center gap-1.5 text-[10px] font-semibold mt-2" style={{ color: 'var(--text-muted)' }}>
+                    <Clock size={11} /> {n.time}
+                  </div>
                 </div>
-              </div>
-            </div>
-          )
-        })}
-      </div>
 
-      {notifs.length > 0 && (
-        <button
-          onClick={() => setNotifs([])}
-          className="w-full text-center text-xs font-semibold py-2 transition-all"
-          style={{ color: 'var(--text-muted)' }}
-        >
-          Clear all notifications
-        </button>
+                {/* Dismiss button */}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    dismiss(n.id)
+                  }}
+                  className="absolute top-3.5 right-3.5 p-1 rounded-lg transition-all hover:opacity-100 opacity-40"
+                  style={{ color: 'var(--text-muted)' }}
+                  title="Dismiss notification"
+                >
+                  <X size={14} />
+                </button>
+              </div>
+            )
+          })}
+        </div>
       )}
     </div>
   )
